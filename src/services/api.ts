@@ -3,11 +3,17 @@ export class ApiError extends Error {
     message: string,
     public status: number,
     public code: string,
+    public fields?: Record<string, string>,
   ) {
     super(message);
   }
 }
-export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+export async function api<T>(
+  path: string,
+  method = "GET",
+  body?: unknown,
+  options?: { idempotencyKey?: string },
+): Promise<T> {
   let result: Response;
   try {
     result = await fetch(`/api/v1/${path}`, {
@@ -16,7 +22,9 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
       cache: "no-store",
       headers: {
         "Content-Type": "application/json",
-        ...(method !== "GET" ? { "Idempotency-Key": crypto.randomUUID() } : {}),
+        ...(method !== "GET"
+          ? { "Idempotency-Key": options?.idempotencyKey ?? crypto.randomUUID() }
+          : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(20000),
@@ -28,12 +36,22 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
       "NETWORK_ERROR",
     );
   }
-  const data = await result.json();
+  let data;
+  try {
+    data = await result.json();
+  } catch {
+    throw new ApiError(
+      "Resposta incompleta do servidor. Tente reenviar a mesma operação.",
+      0,
+      "INVALID_RESPONSE",
+    );
+  }
   if (!result.ok)
     throw new ApiError(
       data.error?.message ?? "Não foi possível concluir.",
       result.status,
       data.error?.code ?? "UNKNOWN",
+      data.error?.fields,
     );
   return data as T;
 }

@@ -19,8 +19,6 @@ import { api } from "@/services/api";
 import {
   Button,
   Field,
-  Input,
-  Dialog,
   Badge,
   PriorityBadge,
   EmptyState,
@@ -30,189 +28,12 @@ import {
   Avatar,
   formatDate,
 } from "@/components/ui";
-import { desks, priorityLabels, type Assignment, type User, type AuditEvent } from "@/types/domain";
-import { canCreateAssignment, isEditor } from "@/features/workflow/rules";
-export function AssignmentForm({
-  assignment,
-  onClose,
-  onSaved,
-}: {
-  assignment?: Assignment;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
-  const user = useUser(),
-    people = useResource<User[]>("people");
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
-  const [desk, setDesk] = useState(assignment?.desk ?? user.desk),
-    [status, setStatus] = useState(assignment?.status ?? "draft");
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      const input = Object.fromEntries(new FormData(e.currentTarget));
-      await api(
-        assignment ? `assignments/${assignment.id}` : "assignments",
-        assignment ? "PATCH" : "POST",
-        {
-          ...input,
-          deadline: new Date(String(input.deadline)).toISOString(),
-          ...(assignment ? { version: assignment.version, status } : {}),
-        },
-      );
-      onSaved();
-      onClose();
-    } catch (error) {
-      setError((error as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <Dialog
-      title={assignment ? "Editar pauta" : "Uma nova história começa aqui"}
-      onClose={onClose}
-      wide
-    >
-      <form onSubmit={submit} className="form-grid">
-        <Field label="Título da pauta">
-          <Input
-            name="title"
-            required
-            minLength={5}
-            maxLength={200}
-            defaultValue={assignment?.title}
-            placeholder="O que a redação precisa acompanhar?"
-          />
-        </Field>
-        <Field label="Briefing">
-          <textarea
-            name="briefing"
-            required
-            minLength={10}
-            maxLength={10000}
-            defaultValue={assignment?.briefing}
-            placeholder="Contexto, abordagem e perguntas que a apuração deve responder…"
-            rows={4}
-          />
-        </Field>
-        <div className="form-row">
-          <Field label="Editoria">
-            <select name="desk" value={desk} onChange={(e) => setDesk(e.target.value)}>
-              {(user.role === "chief" ? desks : [user.desk]).map((d) => (
-                <option key={d}>{d}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Prioridade">
-            <select name="priority" defaultValue={assignment?.priority ?? "normal"}>
-              {Object.entries(priorityLabels).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        <div className="form-row">
-          <Field label="Responsável">
-            <select name="assignee_id" defaultValue={assignment?.assignee_id ?? user.id} required>
-              {people.data
-                ?.filter(
-                  (p) =>
-                    (p.desk === desk || p.role === "chief") && (isEditor(user) || p.id === user.id),
-                )
-                .map((p) => (
-                  <option value={p.id} key={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-            </select>
-          </Field>
-          <Field label="Editor responsável">
-            <select name="editor_id" defaultValue={assignment?.editor_id ?? ""} required>
-              <option value="" disabled>
-                Selecione um editor
-              </option>
-              {people.data
-                ?.filter(
-                  (p) =>
-                    ["editor", "chief"].includes(p.role) && (p.desk === desk || p.role === "chief"),
-                )
-                .map((p) => (
-                  <option value={p.id} key={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-            </select>
-          </Field>
-        </div>
-        <div className="form-row">
-          <Field label="Prazo editorial">
-            <Input
-              name="deadline"
-              type="datetime-local"
-              required
-              defaultValue={assignment ? localDate(assignment.deadline) : ""}
-            />
-          </Field>
-          <Field label="Localização">
-            <Input
-              name="location"
-              defaultValue={assignment?.location}
-              maxLength={300}
-              placeholder="Local ou link da cobertura"
-            />
-          </Field>
-        </div>
-        <Field label="Tags">
-          <Input
-            name="tags"
-            defaultValue={assignment?.tags}
-            maxLength={500}
-            placeholder="Separe por vírgulas"
-          />
-        </Field>
-        {assignment && (
-          <>
-            <Field label="Status">
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as Assignment["status"])}
-              >
-                <option value="draft">Rascunho</option>
-                <option value="reporting">Em apuração</option>
-                <option value="writing">Em redação</option>
-                <option value="archived">Arquivar</option>
-              </select>
-            </Field>
-            {status === "archived" && (
-              <Field label="Motivo do arquivamento">
-                <textarea name="reason" required minLength={5} rows={2} />
-              </Field>
-            )}
-          </>
-        )}
-        {people.error && <ErrorState message={people.error} retry={people.reload} />}{" "}
-        {error && <ErrorState message={error} />}
-        <div className="dialog-actions">
-          <Button variant="secondary" type="button" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button busy={busy} disabled={people.loading || !!people.error} type="submit">
-            {assignment ? "Salvar alterações" : "Criar pauta"}
-          </Button>
-        </div>
-      </form>
-    </Dialog>
-  );
-}
-export function localDate(value: string) {
-  const date = new Date(value);
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-}
+import { type Assignment, type AuditEvent } from "@/types/domain";
+import { canCreateAssignment, canEditAssignment, inScope } from "@/features/workflow/rules";
+import { EditorialAccessNotice } from "@/features/auth/editorial-access";
+import { AssignmentForm } from "./form";
+import { AssignmentPlanning } from "./planning";
+export { AssignmentForm, localDate } from "./form";
 export function AssignmentList({ calendar = false }: { calendar?: boolean }) {
   const user = useUser(),
     resource = useResource<Assignment[]>("assignments");
@@ -223,7 +44,9 @@ export function AssignmentList({ calendar = false }: { calendar?: boolean }) {
   const rows =
     resource.data?.filter(
       (a) =>
-        (filter === "all" || a.priority === filter) &&
+        (filter === "all" ||
+          a.priority === filter ||
+          (filter === "urgent" && a.priority === "breaking")) &&
         `${a.title} ${a.briefing} ${a.tags}`
           .toLocaleLowerCase("pt-BR")
           .includes(query.toLocaleLowerCase("pt-BR")),
@@ -250,6 +73,7 @@ export function AssignmentList({ calendar = false }: { calendar?: boolean }) {
           )
         }
       />
+      <EditorialAccessNotice />
       <div className="panel">
         <div className="list-toolbar">
           <div className="tabs">
@@ -421,6 +245,7 @@ export function AssignmentTable({
   );
 }
 export function AssignmentDetail({ id }: { id: string }) {
+  const user = useUser();
   const resource = useResource<Assignment>(`assignments/${id}`),
     notes = useResource<{ id: string; body: string; author_name: string; created_at: string }[]>(
       `assignments/${id}/notes`,
@@ -474,13 +299,18 @@ export function AssignmentDetail({ id }: { id: string }) {
             title={resource.data.title}
             action={
               <div className="button-group">
-                <Button variant="secondary" onClick={() => setEdit(true)}>
-                  Editar pauta
-                </Button>
-                <Button busy={busy} onClick={story}>
-                  <FileText size={17} />
-                  Escrever matéria
-                </Button>
+                {canEditAssignment(user, resource.data) && resource.data.status !== "archived" && (
+                  <Button variant="secondary" onClick={() => setEdit(true)}>
+                    Editar pauta
+                  </Button>
+                )}
+                {["reporter", "editor", "chief", "freelancer"].includes(user.role) &&
+                  inScope(user, resource.data.desk) && (
+                    <Button busy={busy} onClick={story}>
+                      <FileText size={17} />
+                      Escrever matéria
+                    </Button>
+                  )}
               </div>
             }
           />
@@ -515,6 +345,7 @@ export function AssignmentDetail({ id }: { id: string }) {
                   </div>
                 </div>
               </section>
+              <AssignmentPlanning assignment={resource.data} />
               <section className="panel detail-panel">
                 <h2>Caderno de apuração</h2>
                 <p className="muted">Registre fatos, perguntas e informações de contexto.</p>

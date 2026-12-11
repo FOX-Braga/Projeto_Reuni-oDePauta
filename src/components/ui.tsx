@@ -38,24 +38,38 @@ export function Field({
   label,
   children,
   hint,
+  error,
 }: {
   label: string;
   children: ReactNode;
   hint?: string;
+  error?: string;
 }) {
   const id = useId(),
     hintId = `${id}-hint`;
   const control = isValidElement(children)
-    ? cloneElement(children as ReactElement<{ id?: string; "aria-describedby"?: string }>, {
-        id,
-        "aria-describedby": hint ? hintId : undefined,
-      })
+    ? cloneElement(
+        children as ReactElement<{
+          id?: string;
+          "aria-describedby"?: string;
+          "aria-invalid"?: boolean;
+        }>,
+        {
+          id,
+          "aria-describedby": hint || error ? hintId : undefined,
+          "aria-invalid": error ? true : undefined,
+        },
+      )
     : children;
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       {control}
-      {hint && <small id={hintId}>{hint}</small>}
+      {(hint || error) && (
+        <small id={hintId} className={error ? "field-error" : undefined}>
+          {error || hint}
+        </small>
+      )}
     </div>
   );
 }
@@ -148,7 +162,10 @@ export function Dialog({
       ref={ref}
       className={`dialog ${wide ? "dialog-wide" : ""}`}
       aria-labelledby={id}
-      onCancel={onClose}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}

@@ -6,8 +6,8 @@ import {
   timingSafeEqual,
   createHash,
 } from "node:crypto";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+const { readFileSync, writeFileSync, mkdirSync } = process.getBuiltinModule("node:fs");
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 export function hashPassword(password: string) {
   const salt = randomBytes(16).toString("hex");
@@ -21,10 +21,13 @@ export function verifyPassword(password: string, hash: string) {
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 function encryptionKey() {
-  const file = resolve(dirname(process.env.DATABASE_PATH ?? "data/newsroom.sqlite"), "sources.key");
+  const file = resolve(
+    /* turbopackIgnore: true */ dirname(process.env.DATABASE_PATH ?? "data/newsroom.sqlite"),
+    "sources.key",
+  );
   mkdirSync(dirname(file), { recursive: true });
   try {
-    return readFileSync(file);
+    return readFileSync(/* turbopackIgnore: true */ file);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     const key = randomBytes(32);
@@ -32,7 +35,8 @@ function encryptionKey() {
       writeFileSync(file, key, { flag: "wx", mode: 0o600 });
       return key;
     } catch (writeError) {
-      if ((writeError as NodeJS.ErrnoException).code === "EEXIST") return readFileSync(file);
+      if ((writeError as NodeJS.ErrnoException).code === "EEXIST")
+        return readFileSync(/* turbopackIgnore: true */ file);
       throw writeError;
     }
   }

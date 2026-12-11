@@ -102,7 +102,11 @@ describe("Banco e autenticação reais", () => {
     migrate(getDb());
     expect(Number(getDb().prepare("PRAGMA foreign_keys").get()?.foreign_keys)).toBe(1);
     expect(() =>
-      getDb().prepare("INSERT INTO sessions VALUES ('x','inexistente',1,'now')").run(),
+      getDb()
+        .prepare(
+          "INSERT INTO sessions (token_hash,user_id,expires_at,created_at) VALUES ('x','inexistente',1,'now')",
+        )
+        .run(),
     ).toThrow();
   });
   it("sessão pode ser revogada imediatamente", () => {
@@ -119,7 +123,7 @@ describe("Banco e autenticação reais", () => {
   });
 });
 describe("Fluxo editorial persistente", () => {
-  it("pauta persiste, gera notificação somente para o atribuído e detecta concorrência", () => {
+  it("pauta persiste, notifica responsável e editor e detecta concorrência", () => {
     expect(listAssignments(reporter).some((a) => a.id === assignment.id)).toBe(true);
     expect(listAssignments(other)).toEqual([]);
     expect(

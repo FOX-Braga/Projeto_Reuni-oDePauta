@@ -1,0 +1,2229 @@
+=== PAGE 1 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+1
+n° newsroom
+360
+AUDITORIA DE IMPLEMENTAÇÃO
+E PLANO DE EVOLUÇÃO 
+FUNCIONAL/TÉCNICA
+Criação, correção e aprovação de pautas • Kanban e mesa semanal • Editor e workflow • 
+Transcrição de áudio/vídeo • Teleprompter • Rundown • Mídia • Publicação • Segurança • QA
+Status da auditoria - 
+A base visual está coerente e já contém shell, dashboard e telas de listagem. O ciclo 
+operacional da redação ainda não está demonstravelmente fechado: faltam principalmente fluxos de 
+criação/edição, workflow de pautas, calendário real, Kanban operacional, editor, processamento de 
+mídia/transcrição e módulos de broadcast.
+Item
+Definição
+Documento
+Plano de evolução sobre a Especificação Newsroom 360 v1.0
+Data
+16 de outubro de 2026
+Tipo
+Auditoria documental + auditoria visual das telas fornecidas + 
+blueprint de implementação
+Escopo de verificação
+Documento de 25 páginas e 5 screenshots da aplicação local
+Limite importante
+Sem acesso ao repositório, banco ou APIs nesta etapa: 
+integrações, segurança e testes não podem ser certificados 
+apenas por imagem.
+Versão deste plano
+2.0 - pós-base inicial
+Objetivo: transformar a base atual em uma redação realmente operável, sem recomeçar a
+interface nem duplicar o que já foi construído.
+
+=== PAGE 2 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+2
+Sumário executivo
+Este relatório não substitui a especificação anterior nem a sequência de prompts já utilizada. Ele funciona como uma auditoria de 
+continuidade: identifica o que está visível na base atual, confronta essa evidência com o documento de requisitos e organiza o 
+próximo ciclo de desenvolvimento em etapas fechadas, testáveis e compatíveis com a arquitetura já definida.
+Critério de auditoria - 
+“Visível na tela” não significa “integrado e pronto”. Por isso, o relatório separa 
+CONFIRMADO VISUALMENTE, ESPECIFICADO MAS NÃO VERIFICADO e NOVO ESCOPO 
+RECOMENDADO.
+Conteúdo deste relatório
+
+1. Base documental e evidências analisadas
+
+2. Auditoria da interface existente
+
+3. Gap analysis contra a especificação v1.0
+
+4. Arquitetura técnica alvo
+
+5. Modelo operacional e workflows
+
+6. Pautas: criação, correção, aprovação e versionamento
+
+7. Kanban, agenda, dias da semana e mesa de edição
+
+8. Matérias, editor e revisão
+
+9. Transcrição de áudio e vídeo
+
+10. Teleprompter e Rundown/Espelho
+
+11. Apuração, fontes, fact-check e direito de resposta
+
+12. Mídia, upload e processamento
+
+13. Breaking/live, publicação e distribuição
+
+14. Busca, notificações, analytics e administração
+
+15. Modelo de dados e APIs
+
+16. Segurança, LGPD, auditoria e observabilidade
+
+17. Plano de implementação em fases
+
+18. Estratégia de testes e gates
+
+19. Riscos e decisões arquiteturais
+
+20. Critérios de produção e checklist final
+
+Apêndices: rotas, endpoints, entidades, eventos e variáveis.
+
+=== PAGE 3 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+3
+1. Base documental e evidências analisadas
+A especificação original define a plataforma como o “sistema operacional da redação”, cobrindo pauta, apuração, redação, 
+revisão, aprovação, publicação, distribuição e métricas. Ela também exige rastreabilidade, controle humano, RBAC, 
+versionamento, operação mobile e resiliência. Este relatório preserva esses princípios e acrescenta apenas extensões 
+necessárias para o cenário atual.
+Fonte
+O que foi usado na auditoria
+Observação
+Especificação Newsroom 360 v1.0
+Arquitetura, módulos, UX, workflow, APIs, 
+dados, segurança, testes e roadmap.
+Fonte principal de requisitos.
+Prompts de implementação anteriores
+Execução por fases, testes por bloco, 
+regressão e Definition of Done.
+Mantidos como contrato de execução.
+Screenshot E1 - Visão geral
+App shell, workspace, busca, notificações, 
+cards, pautas em foco, entregas e atividades.
+Confirma maturidade visual da base.
+Screenshot E2 - Pautas
+Listagem, filtros, busca, tabs e alternância de 
+visualização.
+Não mostra criação/edição/workspace.
+Screenshot E3 - Matérias
+Listagem, filtro de status e busca.
+Não mostra editor nem criação.
+Screenshot E4 - Aprovações
+Fila vazia com filtro e busca.
+Não comprova ações de aprovar/rejeitar.
+Screenshot E5 - Agenda
+Tela denominada Agenda editorial, mas 
+visualmente estruturada como lista de pautas.
+Calendário semanal/mensal não evidenciado.
+Rastreabilidade com a especificação - 
+Kanban e calendário já estavam previstos no documento (seção 
+7.2); transcrição automática já estava prevista em entrevistas e IA assistiva (seções 8.2 e 24.1); correções e 
+direito de resposta já estavam previstos (seção 21). Teleprompter não aparece como módulo próprio e, 
+portanto, é uma extensão nova; ele se conecta ao requisito existente de exportação de roteiro/resumo para 
+Rádio/TV (seção 15.2).
+
+=== PAGE 4 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+4
+1.1 Evidências visuais da base atual
+E1 - Dashboard/Visão geral: shell consistente, KPIs e estados vazios.
+E2 - Pautas: listagem e filtros existentes; ação de criação não está visível.
+
+=== PAGE 5 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+5
+E3 - Matérias: listagem e filtros; editor/criação não aparecem nesta evidência.
+E4 - Aprovações: fila existente visualmente; nenhuma ação de decisão é demonstrada.
+
+=== PAGE 6 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+6
+E5 - Agenda: rota existe, porém o calendário por dia/semana/mês não está visível.
+2. Auditoria da interface existente
+O front atual já possui identidade visual definida, grid, tipografia, navegação superior, seletor de workspace, busca, notificações e
+estados vazios. Essa base deve ser preservada. A prioridade agora é transformar telas de listagem em fluxos completos de 
+trabalho, evitando um “redesign” desnecessário.
+Área
+Evidência
+Maturidade
+Próxima ação
+App Shell / identidade
+Confirmado visualmente
+Base sólida
+Preservar layout, tokens e padrões. 
+Adicionar apenas navegação 
+funcional e quick create.
+Dashboard
+Confirmado visualmente
+Parcial
+Conectar widgets a dados reais, 
+permissões, deep links e ações 
+rápidas.
+Pautas - lista
+Confirmado visualmente
+Parcial
+Falta criação guiada, workspace, 
+edição, versão, aprovação/correção
+e histórico.
+Matérias - lista
+Confirmado visualmente
+Parcial
+Falta criação vinculada à pauta, 
+editor, autosave, versões e preview.
+Aprovações - fila
+Confirmado visualmente
+Shell
+Falta decisão real, comentários, 
+SLA, bloqueios, versão aprovada e 
+auditoria.
+Agenda
+Confirmado visualmente
+Shell
+Converter em calendário 
+diário/semanal/mensal; hoje a 
+evidência parece reutilizar a lista de
+pautas.
+
+=== PAGE 7 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+7
+Área
+Evidência
+Maturidade
+Próxima ação
+Kanban
+Não evidenciado
+Gap alto
+Implementar gestão por status + 
+drag-and-drop validado no servidor.
+Busca global
+Campo visível
+Não verificável
+Verificar indexação multi-domínio e 
+permissões.
+Notificações
+Ícone visível
+Não verificável
+Implementar central, preferências, 
+realtime e links contextuais.
+Auditoria/Admin
+Links visíveis
+Não verificável
+Validar RBAC, trilha imutável, 
+workflows e configurações.
+Transcrição
+Não evidenciada
+Gap alto
+Implementar pipeline assíncrono 
+para áudio/vídeo.
+Teleprompter
+Novo escopo
+Ausente
+Adicionar módulo broadcast 
+desacoplado da matéria.
+Rundown/Espelho
+Novo escopo
+Ausente
+Adicionar gestão de 
+programa/blocos/tempo/roteiro/mídi
+a.
+2.1 Achados prioritários
+Severidade
+Achado
+Impacto / ação
+CRÍTICO
+Ciclo editorial não demonstravelmente 
+fechado
+Não há evidência visual de criar pauta -> 
+editar -> aprovar/corrigir -> criar matéria -> 
+revisar -> publicar. A prioridade é fechar um 
+fluxo E2E real antes de adicionar 
+refinamentos.
+ALTO
+Ações primárias de criação ausentes nas 
+listas
+Pautas e Matérias exibem estados vazios, 
+mas não mostram CTA principal “Nova 
+pauta/Nova matéria”. O dashboard também 
+deveria oferecer criação rápida.
+ALTO
+Agenda não está representada como agenda
+O requisito pede calendário 
+diário/semanal/mensal. A tela atual precisa 
+ganhar visual semanal, mensal e mesa do 
+dia.
+ALTO
+Kanban não evidenciado
+Gestão por status é requisito do documento e 
+deve compartilhar a mesma fonte de dados 
+da lista/calendário.
+ALTO
+Aprovação sem decisão demonstrada
+A fila precisa trabalhar sobre versões 
+específicas, com aprovar, rejeitar, solicitar 
+ajustes e justificar.
+
+=== PAGE 8 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+8
+Severidade
+Achado
+Impacto / ação
+ALTO
+Mídia/transcrição não evidenciadas
+Sem processamento assíncrono de 
+áudio/vídeo, parte relevante da apuração e do
+broadcast continua fora da aplicação.
+MÉDIO
+Sidebar não reflete todas as rotas mostradas
+As capturas de Pautas, Matérias, Aprovações
+e Agenda mostram rotas existentes, mas a 
+barra lateral permanece com poucos itens. A 
+navegação deve refletir capabilities.
+MÉDIO
+Base visual forte pode induzir falso “pronto”
+Estados vazios bonitos não substituem 
+integrações, persistência, RBAC e testes. 
+Cada módulo deve ser promovido de shell 
+para funcional somente após aceite técnico.
+
+=== PAGE 9 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+9
+3. Gap analysis contra a especificação v1.0
+A seguir, os requisitos anteriores são reorganizados por prioridade operacional. “Já previsto” significa que a função existe no 
+documento-base; não significa que foi implementada. “Extensão” significa que este relatório acrescenta uma capacidade nova 
+sem alterar os princípios anteriores.
+Prior.
+Capacidade
+Origem
+Decisão
+P0
+Nova pauta / workspace / edição
+Já previsto
+Implementar agora
+P0
+Versionamento + histórico de pauta
+Derivado do princípio de 
+auditabilidade
+Implementar agora
+P0
+Aprovação/correção de pauta
+Extensão do workflow
+Implementar agora
+P0
+Kanban de pautas/matérias
+Já previsto
+Implementar agora
+P0
+Calendário diário/semanal/mensal
+Já previsto
+Implementar agora
+P0
+Mesa da semana / dias da semana
+Evolução da agenda/mesa de 
+edição
+Implementar agora
+P0
+Criação e editor de matéria
+Já previsto
+Implementar agora
+P0
+Fila real de revisão/aprovação
+Já previsto
+Implementar agora
+P0
+Correção de matéria publicada
+Já previsto
+Implementar agora
+P0
+Transcrição áudio/vídeo
+Já previsto
+Implementar agora
+P0
+Teleprompter
+Extensão broadcast
+Implementar agora se operação 
+rádio/TV for prioridade
+P1
+Rundown/Espelho de programa
+Extensão broadcast
+Logo após teleprompter
+P1
+Apuração + fontes + fact-check
+Já previsto
+Próxima onda
+P1
+Biblioteca de mídia completa
+Já previsto
+Próxima onda
+P1
+Notificações + realtime
+Já previsto
+Próxima onda
+P1
+Busca global
+Já previsto
+Próxima onda
+P1
+Publicação/SEO/distribuição
+Já previsto
+Fechar operação multicanal
+P2
+Breaking + Live blog
+Já previsto
+Operação avançada
+P2
+Analytics editorial
+Já previsto
+Após dados reais
+P2
+Offline/PWA avançado
+Já previsto
+Após fluxos core estáveis
+
+=== PAGE 10 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+10
+3.1 O que não deve ser refeito
+☐ 
+Não redesenhar o App Shell se ele já estiver estável; manter identidade, grid, empty states e linguagem visual.
+☐ 
+Não criar uma segunda fonte de dados para Agenda/Kanban: lista, calendário e kanban devem ler as mesmas pautas e 
+mutations.
+☐ 
+Não duplicar autenticação/RBAC se já existe; apenas completar capabilities e verificações backend.
+☐ 
+Não acoplar teleprompter diretamente ao HTML da matéria publicada; usar script/snapshot próprio e rastreável.
+☐ 
+Não executar transcrição longa dentro da requisição HTTP; usar fila e worker.
+☐ 
+Não permitir drag-and-drop mudar status/prazo sem passar pelas guardas do servidor.
+☐ 
+Não alterar matéria publicada “in place”; toda correção deve gerar nova versão e histórico.
+4. Arquitetura técnica alvo
+A arquitetura alvo mantém a recomendação original de Next.js + React + TypeScript no front e regras críticas no backend. O 
+princípio para a base atual é evolução incremental: primeiro auditar o stack existente; só introduzir uma dependência quando ela 
+resolve uma necessidade concreta e não duplica solução já presente.
+Arquitetura alvo. Adaptar nomes/pacotes ao repositório existente; não migrar stack funcional sem necessidade.
+4.1 Tecnologias recomendadas por responsabilidade
+Área
+Tecnologia / opção
+Regra de adoção
+Framework Web
+Next.js + React + TypeScript
+Manter se já é a base atual. App Router/SSR 
+conforme arquitetura existente.
+Server state
+TanStack Query
+Cache, invalidação, retry e mutations; não 
+transformar dados de domínio em store local.
+
+=== PAGE 11 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+11
+Área
+Tecnologia / opção
+Regra de adoção
+Estado local
+Zustand ou Context por domínio
+Preferências, painéis, sessão de teleprompter; 
+evitar store global monolítica.
+Forms
+React Hook Form + Zod
+Pautas, matérias, correções, configurações; 
+schemas compartilháveis.
+Editor rico
+Tiptap/ProseMirror
+Blocos, comentários, colaboração e 
+extensibilidade.
+Drag/drop
+dnd-kit
+Kanban e reordenação; mutation sempre 
+validada pelo backend.
+Calendário
+FullCalendar OSS ou grade própria + 
+date-fns/date-fns-tz
+Dia/semana/mês, drag de prazo/agendamento, 
+timezone explícito.
+Teleprompter
+React custom + Fullscreen API + 
+requestAnimationFrame + Wake Lock quando 
+disponível
+Controle de velocidade, tamanho, espelho, 
+atalhos, roteiro e sessão ao vivo.
+Áudio/Vídeo
+Object storage S3 compatível + FFmpeg
+Originais protegidos, derivados, thumbnails, 
+extração de áudio.
+Transcrição
+Provider abstraction: serviço de speech-to-text 
+aprovado + opção local faster-whisper
+Permite trocar fornecedor; armazenar 
+segmentos, confiança, speaker e timestamps.
+Jobs
+Redis + BullMQ em implantação Node única; 
+evoluir para SQS/Rabbit/Kafka se necessário
+Transcrição, thumbnails, publicação, distribuição 
+e retries idempotentes.
+Banco
+PostgreSQL + data layer existente; Prisma se 
+ainda não houver ORM definido
+Transações, JSONB, FTS, constraints e 
+migrations.
+Busca
+Postgres FTS + pg_trgm no início; OpenSearch 
+quando escala justificar
+Evita introduzir cluster de busca cedo demais.
+Realtime
+SSE para filas/notificações; WebSocket para 
+presença/coedição quando necessário
+Escolha por caso, não “WebSocket para tudo”.
+Upload retomável
+S3 multipart ou protocolo tus
+Arquivos grandes e conexão instável.
+Testes
+Vitest/Jest + Testing Library + MSW + Playwright
++ axe-core
+Unitário, componente, integração, E2E e 
+acessibilidade.
+Observabilidade
+Sentry + OpenTelemetry
+Erros, performance, traces e correlation ID sem 
+conteúdo sensível.
+Performance
+k6 ou Artillery para carga; Web Vitals no front
+Testar listas, editor, jobs e publicação.
+4.2 Estrutura modular sugerida
+Usar os diretórios equivalentes já existentes. A árvore abaixo é um mapa de domínio, não uma ordem para mover arquivos sem 
+necessidade.
+
+=== PAGE 12 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+12
+
+src/features/assignments - pauta, workspace, versões, approval e activity
+
+src/features/editorial-board - lista, kanban, calendário, mesa do dia/semana
+
+src/features/stories - matéria, editor, metadados, preview, versões
+
+src/features/approvals - filas, decisão, SLA e bloqueios
+
+src/features/corrections - correções de pauta e matéria, motivo e evidências
+
+src/features/transcriptions - jobs, transcript, segmentos, speakers e citações
+
+src/features/teleprompter - script, presenter view, settings e sessão
+
+src/features/rundown - programa, blocos, itens, duração e vínculos de mídia
+
+src/features/media - upload, biblioteca, direitos e processamento
+
+src/features/sources - fontes, entrevistas, consentimento e confidencialidade
+
+src/features/live - breaking/live blog
+
+src/features/publishing - preview, schedule, publish, rollback e distribuição
+
+src/shared/auth | api | realtime | offline | telemetry | ui - infraestrutura transversal
+
+workers/media | transcription | publishing - processamento assíncrono fora do request web
+
+=== PAGE 13 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+13
+5. Modelo operacional e workflows
+5.1 Princípio de duas aprovações distintas
+A aplicação precisa diferenciar aprovação da PAUTA e aprovação da MATÉRIA. A pauta responde “devemos produzir isto, com 
+este escopo, prazo e responsáveis?”. A matéria responde “esta versão do conteúdo está pronta para publicação?”. Misturar 
+ambas em um único status torna a operação confusa e compromete auditoria.
+Objeto
+Workflow recomendado
+O que é aprovado
+Pauta
+Rascunho -> Em aprovação -> Ajustes -> 
+Aprovada -> Em execução -> 
+Concluída/Cancelada
+Escopo, briefing, prioridade, responsável, 
+prazo, riscos e entregáveis.
+Matéria
+Rascunho/Redação -> Aguardando revisão ->
+Ajustes -> Jurídico (cond.) -> Aprovada -> 
+Agendada -> Publicada
+Uma versão específica do texto, metadados, 
+mídia, checklist e riscos.
+Correção publicada
+Solicitada -> Em análise -> Aprovada -> 
+Aplicada -> Distribuída
+Alteração sobre versão publicada, motivo, 
+evidência e nota de correção quando exigida.
+Roteiro/teleprompter
+Em edição -> Pronto para ar -> Em uso -> 
+Encerrado
+Snapshot do texto/roteiro que será 
+lido/apresentado; não muda silenciosamente 
+durante uso.
+Workflow recomendado para a pauta. Ajustes geram versão e nunca sobrescrevem silenciosamente o briefing anterior.
+5.2 Eventos que devem ser auditáveis
+
+Pauta criada, enviada para aprovação, aprovada, devolvida, corrigida, reaberta, cancelada e arquivada.
+
+Responsável, prioridade, prazo, editoria, risco, entregável ou dependência alterados.
+
+Matéria criada, enviada, devolvida, aprovada, agendada, publicada, atualizada e despublicada.
+
+Correção solicitada/aprovada/aplicada.
+
+Mídia enviada/processada/creditada e direitos alterados.
+
+Transcrição iniciada, concluída, revisada e exportada para citação/roteiro.
+
+Teleprompter iniciado/encerrado e versão de script utilizada.
+
+Mudanças de permissão/workflow/administração.
+
+=== PAGE 14 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+14
+6. Pautas: criação, correção, aprovação e 
+versionamento
+6.1 Tela “Nova pauta”
+Adicionar CTA primário “Nova pauta” na tela de Pautas e atalho no topo/dashboard. O formulário deve poder começar simples e 
+expandir conforme o tipo de cobertura. O requisito já prevê /pautas/nova e wizard configurável.
+Grupo
+Campos mínimos
+Comportamento
+Identificação
+Título interno, editoria, tipo de conteúdo, 
+prioridade
+Slug/ID automático; duplicidade semântica gera 
+alerta.
+Briefing
+Resumo, por que importa, abordagem, 
+hipóteses/perguntas
+Autosave de rascunho; template por tipo de 
+pauta.
+Responsáveis
+Repórter, editor, produtor, colaboradores
+Autocomplete com disponibilidade/capability.
+Agenda
+Prazo editorial, data/hora do evento, local/link, 
+credenciamento
+Timezone explícito; prazo pode diferir da 
+publicação.
+Entregáveis
+Texto, foto, vídeo, reels, rádio, live, infográfico
+Uma pauta pode gerar vários conteúdos.
+Apuração
+Fontes planejadas, links, documentos, tarefas
+Não expor fonte confidencial sem capability.
+Risco
+Sensibilidade, embargo, jurídico, menores, 
+acusações
+Pode exigir etapa adicional de aprovação.
+Checklist
+Itens mínimos por template
+Bloquear envio para aprovação se obrigatórios 
+faltarem.
+6.2 Workspace da pauta
+Ao abrir /pautas/[id], o usuário não deve cair apenas em um formulário. O workspace precisa reunir contexto e ações em 
+abas/painéis: Visão geral, Briefing, Apuração, Tarefas, Fontes, Mídia, Conteúdos gerados, Comentários, Versões e Atividade.
+☐ 
+Cabeçalho persistente: status, prioridade, prazo, responsáveis, connection state e ações permitidas.
+☐ 
+Inspector lateral: risco, embargo, editoria, tags, checklist e transições.
+☐ 
+Comentários/menções com threads e resolução.
+☐ 
+Linha do tempo de atividade legível para a redação, separada de log técnico.
+☐ 
+Botão “Criar matéria a partir desta pauta” e suporte a múltiplos conteúdos filhos.
+☐ 
+Bloqueios explícitos: aguarda entrevista, documento, jurídico, direito de resposta etc.
+☐ 
+Controle de concorrência por version number/ETag; conflito deve apresentar comparação.
+6.3 Aprovação e correção da pauta
+1.
+Usuário cria ou edita pauta em Rascunho.
+2.
+“Enviar para aprovação” valida campos/checklist no backend.
+3.
+Sistema cria AssignmentVersion imutável e AssignmentApproval pendente ligado àquela versão.
+4.
+Editor recebe item na fila de “Aprovações de pauta” ou uma aba específica na fila geral.
+5.
+Editor pode Aprovar, Solicitar ajustes ou Rejeitar/Cancelar conforme capability.
+
+=== PAGE 15 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+15
+6.
+“Solicitar ajustes” exige comentário; pauta volta para Rascunho/Ajustes solicitados sem apagar a versão analisada.
+7.
+Autor corrige; sistema cria nova versão; reenvio cria nova solicitação de aprovação.
+8.
+Pauta aprovada pode ser atribuída/colocada em execução. Alterações críticas posteriores podem invalidar aprovação 
+conforme regra.
+9.
+Cancelamento exige motivo e preserva histórico.
+6.4 APIs de pauta
+Método/rota
+Uso
+Regras
+POST /v1/assignments
+Criar pauta
+Idempotency-Key; schema; RBAC.
+PATCH /v1/assignments/{id}
+Editar rascunho
+If-Match/version; conflito 409.
+GET /v1/assignments/{id}/versions
+Histórico
+Somente escopo autorizado.
+POST /v1/assignments/{id}/submit-approval
+Enviar para aprovação
+Cria versão + approval.
+POST /v1/assignments/{id}/approve
+Aprovar versão
+Capability editorial; decisão auditada.
+POST /v1/assignments/{id}/request-changes
+Solicitar correção
+Motivo/comentário obrigatório.
+POST /v1/assignments/{id}/transition
+Mover estado
+Guarda definida pelo workflow.
+POST /v1/assignments/{id}/cancel
+Cancelar
+Motivo; sem hard delete.
+POST /v1/assignments/{id}/stories
+Criar conteúdo filho
+Relaciona Assignment 1:N Story.
+6.5 Testes obrigatórios - pauta
+ID
+Cenário
+Aceite
+PAU-01
+Criar pauta mínima válida
+Persiste, aparece na lista e activity registra 
+criação.
+PAU-02
+Campos obrigatórios ausentes
+Backend rejeita; front associa erro ao campo.
+PAU-03
+Duplo clique em criar
+Apenas uma pauta criada pela idempotency key.
+PAU-04
+Enviar para aprovação
+Snapshot/version + approval pendente.
+PAU-05
+Editor solicita ajustes
+Comentário obrigatório; autor notificado.
+PAU-06
+Autor corrige e reenvia
+Nova versão; versão anterior permanece.
+PAU-07
+Aprovar sem capability
+403 mesmo por chamada direta.
+PAU-08
+Edição concorrente
+Versão desatualizada recebe 409 e não 
+sobrescreve.
+
+=== PAGE 16 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+16
+PAU-09
+Cancelar pauta
+Motivo e histórico; pauta não some do banco.
+PAU-10
+Alterar prazo/prioridade crítica
+Registra motivo/notifica conforme regra.
+7. Kanban, agenda, dias da semana e mesa de 
+edição
+Lista, Kanban e Calendário são apenas diferentes projeções da mesma pauta. Não criar tabelas paralelas nem estados 
+exclusivos da interface. A mudança feita em uma visão deve aparecer nas outras após confirmação do servidor/realtime.
+7.1 Kanban operacional
+Coluna sugerida
+Critério
+Ações
+Ideias/Rascunho
+Pauta ainda não aprovada
+Editar, enviar para aprovação.
+Aguardando aprovação
+Approval pendente
+Abrir decisão; sem arrastar para execução sem 
+permissão.
+Ajustes solicitados
+Correções pendentes
+Mostrar comentário do editor e prazo.
+Aprovadas / A distribuir
+Prontas para equipe
+Atribuir responsável.
+Em apuração
+Coleta de dados
+Tarefas, fontes, mídia, entrevistas.
+Em redação
+Há Story em produção
+Abrir matéria vinculada.
+Revisão
+Conteúdo em revisão
+Abrir fila/approval.
+Agendadas
+Publicação futura
+Mostrar horário/canal.
+Publicadas/Concluídas
+Cobertura encerrada
+Histórico/analytics/correções.
+7.2 Mesa da semana
+Adicionar uma visão específica para gestão por dias da semana, útil para reunião de pauta e distribuição de equipe. Ela não 
+substitui o calendário; é uma grade editorial densa voltada à operação.
+Elemento
+Especificação
+Colunas
+Segunda a domingo; opção de 5 ou 7 dias.
+Linhas/grupos
+Editoria, programa, repórter ou faixa horária.
+Cards
+Título, prioridade, responsável, horário, status, entregáveis, alertas.
+
+=== PAGE 17 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+17
+Elemento
+Especificação
+Drag/drop
+Mover dia/horário chama API; servidor valida embargo, prazo, 
+conflitos e capability.
+Indicadores
+Urgente, sem responsável, atraso, jurídico, direito de resposta, mídia 
+pendente.
+Filtros
+Workspace, editoria, pessoa, status, tipo de conteúdo, prioridade.
+Navegação
+Hoje, semana anterior/próxima, calendário por data.
+Reunião de pauta
+Modo tela cheia com densidade alta e criação rápida inline.
+7.3 Agenda diária/semanal/mensal
+☐ 
+Dia: agenda por horas, entrevistas, coletivas, deadlines e publicações agendadas.
+☐ 
+Semana: visão padrão da redação com cobertura por dia e capacidade da equipe.
+☐ 
+Mês: eventos grandes, séries, especiais e planejamento antecipado.
+☐ 
+Arrastar prazo e evento é uma mutation validada; não alterar somente no DOM.
+☐ 
+Conflitos de horário, embargo e jornada podem gerar warning/bloqueio configurável.
+☐ 
+Clique no evento abre drawer/quick view; edição completa abre workspace da pauta.
+7.4 Testes - Kanban e agenda
+ID
+Teste
+Aceite
+KBN-01
+Arrastar pauta entre colunas autorizadas
+Status muda no servidor e activity registra.
+KBN-02
+Arrastar para transição proibida
+UI reverte e explica o bloqueio.
+KBN-03
+Mover data na semana
+Prazo/evento recalculado com timezone correto.
+KBN-04
+Dois editores movem a mesma pauta
+Conflito não perde alteração silenciosamente.
+KBN-05
+Filtro por repórter/editoria
+Mesmos resultados coerentes em 
+lista/kanban/calendário.
+KBN-06
+Semana sem registros
+Empty state orienta criação rápida.
+KBN-07
+Mobile
+Cards acessíveis sem drag obrigatório; oferecer 
+menu “Mover para”.
+
+=== PAGE 18 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+18
+8. Matérias, editor e revisão
+8.1 Criação de matéria
+A listagem de Matérias precisa de CTA “Nova matéria”. Preferencialmente, a criação nasce de uma pauta aprovada; também 
+pode existir matéria avulsa se a política da redação permitir. Ao criar a partir de pauta, copiar apenas metadados apropriados, 
+mantendo vínculo, não duplicando histórico.
+☐ 
+POST /v1/stories com assignmentId opcional/obrigatório por política.
+☐ 
+Editor rico com Tiptap/ProseMirror, autosave assíncrono e indicador de conexão.
+☐ 
+Inspector com metadados, SEO, mídia, checklist, workflow e publicação.
+☐ 
+Comentários ancorados, modo sugestão e diff de versões.
+☐ 
+Restauração de versão cria nova versão; nunca apaga a linha histórica.
+☐ 
+Preview fiel por canal e dispositivo.
+8.2 Fila de revisão e aprovação
+A tela de Aprovações já existe visualmente. Transformá-la em uma fila operacional com filtros por tipo (pauta/matéria/correção), 
+prioridade, SLA, editoria e risco. Cada decisão deve indicar a versão analisada.
+Ação
+Regra mínima
+Resultado
+Abrir item
+Carregar versão + checklist + diff desde envio
+Editor sabe exatamente o que está aprovando.
+Solicitar ajustes
+Comentário obrigatório; pode ancorar em trecho
+Status Ajustes solicitados; notifica autor.
+Aprovar
+Capability + checklist + bloqueios zerados
+Approval imutável vinculado a StoryVersion.
+Rejeitar
+Motivo obrigatório
+Histórico preservado; política define destino.
+Enviar ao jurídico
+Apenas conteúdo sensível/configurado
+Cria etapa/approval específico.
+Publicar/agendar
+Somente versão aprovada
+Backend valida versão atual == versão aprovada
+ou regra de invalidação.
+8.3 Correções pós-publicação
+10.
+Criar solicitação com categoria, motivo, solicitante e evidência.
+11.
+Abrir a versão publicada afetada e marcar trecho/campo.
+12.
+Definir se correção é editorial simples ou substancial.
+13.
+Correção substancial pode invalidar aprovação e exigir nova aprovação/jurídico.
+14.
+Aplicação cria StoryVersion nova; nunca edita a versão publicada imutável.
+15.
+Gerar nota de correção quando política exigir.
+16.
+Redistribuir atualização para cache, busca, app e parceiros.
+17.
+Registrar quem solicitou, revisou, aprovou e aplicou.
+9. Transcrição de áudio e vídeo
+A transcrição já faz parte da especificação anterior e deve sair do papel como pipeline de mídia assíncrono. O foco jornalístico 
+não é apenas obter texto: é preservar timestamps, confiança, speakers e rastreabilidade para que uma citação possa ser 
+conferida no áudio original.
+
+=== PAGE 19 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+19
+Pipeline recomendado para transcrição e reaproveitamento em apuração/roteiro.
+9.1 Fluxo técnico
+18.
+Upload/gravação cria MediaAsset original protegido e retorna uploadId.
+19.
+Worker usa FFmpeg para validar/probe, normalizar e extrair áudio quando origem for vídeo.
+20.
+Cria TranscriptionJob em fila com provider, idioma, opções de speaker/timestamps.
+21.
+Worker envia mídia ao provider autorizado ou motor local; request web não fica bloqueado.
+22.
+Resultado é normalizado em Transcript + TranscriptSegment + Speaker.
+23.
+Segmentos recebem startMs/endMs, text, confidence e speakerId opcional.
+24.
+Front recebe progresso via polling/SSE e permite revisão humana.
+25.
+Usuário corrige texto/speaker sem destruir “raw provider result”; revisão gera audit event.
+26.
+Trecho selecionado pode virar citação/nota/evidência/roteiro mantendo link para timestamp.
+27.
+Exportações: TXT, SRT/VTT quando permitido, e inserção controlada no editor.
+9.2 Tela de transcrição
+☐ 
+Player de áudio/vídeo sincronizado com transcript.
+☐ 
+Clique em segmento move player para timestamp; reprodução destaca segmento atual.
+☐ 
+Busca no transcript e filtros por speaker.
+☐ 
+Marcar “baixa confiança” visualmente e permitir revisão.
+☐ 
+Renomear speakers após diarização.
+☐ 
+Selecionar trecho -> “Enviar para apuração”, “Criar citação”, “Adicionar ao roteiro”.
+☐ 
+Atalhos: play/pause, ±5s, velocidade, próximo marcador.
+☐ 
+Consentimento e classificação on the record/background/off the record quando entrevista.
+9.3 Segurança e custo de transcrição
+Risco
+Controle
+Conteúdo confidencial enviado a terceiro
+Provider por organização/editoria; bloquear envio quando política não 
+permitir; opção local.
+Mídia muito grande
+Upload multipart + FFmpeg + fila + limite configurável; nunca carregar 
+inteiro na memória web.
+
+=== PAGE 20 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+20
+Risco
+Controle
+Custo imprevisível
+Registrar duração, provider, job, custo estimado/real quando API 
+permitir; quotas e alertas.
+Citação errada
+Nunca promover automaticamente como literal; exigir revisão humana
+e link ao timestamp.
+Job duplicado
+Hash/mediaId + idempotency key + estado de job.
+Falha de provider
+Retry com backoff; estado FAILED recuperável; provider fallback 
+somente se autorizado.
+9.4 Testes - transcrição
+ID
+Cenário
+Aceite
+TRN-01
+MP3 curto
+Transcript concluído e player sincronizado.
+TRN-02
+MP4 com áudio
+FFmpeg extrai áudio; vídeo original preservado.
+TRN-03
+Falha do provider
+Job falha de modo recuperável; UI não fica em 
+loading infinito.
+TRN-04
+Retry
+Não cria transcript duplicado.
+TRN-05
+Trecho baixa confiança
+Badge/estado visível e revisável.
+TRN-06
+Usuário sem permissão
+Não acessa mídia/transcript privado.
+TRN-07
+Exportar citação
+Timestamp e sourceMediaId preservados.
+TRN-08
+Arquivo corrompido
+Rejeitado/FAILED com mensagem; sem travar 
+worker.
+10. Teleprompter e Rundown/Espelho
+Extensão nova - 
+Teleprompter não aparece como módulo na especificação original. A proposta abaixo é 
+uma extensão compatível com o requisito já existente de exportação de roteiro/resumo para Rádio/TV.
+10.1 Modelo do Teleprompter
+O teleprompter deve ser um modo de apresentação, não um editor de matéria improvisado. Ele precisa consumir um Script 
+versionado/snapshot. Isso evita que uma alteração editorial durante o ao vivo mude silenciosamente o texto que o apresentador 
+está lendo.
+
+=== PAGE 21 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+21
+Recurso
+Comportamento
+Fonte do roteiro
+Criar a partir de StoryVersion aprovada, transcript revisado, rundown 
+ou texto próprio autorizado.
+Snapshot
+Ao marcar “Pronto para ar”, congelar versão do script. Alteração cria 
+nova versão.
+Modo apresentador
+Fullscreen, tela limpa, sem sidebar, texto central e marcador de 
+leitura.
+Rolagem
+Automática com requestAnimationFrame; velocidade configurável por 
+WPM/px/s; iniciar/pausar.
+Controles
+Teclado, mouse/scroll, botões grandes; opcional controle remoto via 
+segunda tela autenticada.
+Visual
+Tamanho de fonte, largura, espaçamento, contraste, modo escuro, 
+espelho horizontal, margem superior.
+Cue/markers
+Marcadores de câmera, pausa, ênfase, VT/áudio, troca de 
+apresentador.
+Tempo
+Estimativa de duração e relógio decorrido/restante.
+Resiliência
+Script carregado em memória/IndexedDB para continuar em queda 
+breve de rede.
+Wake Lock
+Solicitar Screen Wake Lock quando suportado; fallback com aviso.
+Auditoria
+Registrar script/version usada, início/fim e operador; não registrar 
+cada scroll.
+Permissão
+teleprompter.view/use/edit/publish-script separadas conforme perfil.
+10.2 Rundown / Espelho de programa
+Para uma operação que também trabalha com rádio/vídeo, o teleprompter ganha muito valor quando existe um Rundown 
+(“espelho”) que organiza o jornal/programa por blocos, duração e ordem. Este módulo é recomendado como SHOULD após o 
+teleprompter básico.
+Entidade/campo
+Descrição
+Programa/Edição
+Nome, data, início previsto, duração alvo, apresentadores, 
+responsável.
+Bloco
+A, B, C...; duração planejada; abertura/fechamento; intervalo.
+Item
+Pauta/matéria/nota/VT/áudio/entrada ao vivo/serviço.
+
+=== PAGE 22 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+22
+Entidade/campo
+Descrição
+Duração
+Planejada, estimada e realizada; cálculo over/under em tempo real.
+Responsável
+Apresentador, repórter, operador, editor.
+Script
+Roteiro específico; link para teleprompter.
+Mídia
+Asset/clip/cartela/áudio a ser disparado.
+Status
+Preparação, pronto, no ar, concluído, pulado.
+Reordenação
+Drag-and-drop com position key; mudanças em tempo real e 
+auditadas.
+Modo estúdio
+Tela densa com relógio, item atual, próximo item e desvios de tempo.
+10.3 Testes - teleprompter/rundown
+ID
+Teste
+Aceite
+TEL-01
+Abrir script em fullscreen
+Sem navegação da aplicação e sem corte de 
+texto.
+TEL-02
+Velocidade
+Alterar durante uso sem saltar posição.
+TEL-03
+Pausa/retomar
+Mantém posição exata.
+TEL-04
+Espelho
+Texto inverte horizontalmente sem quebrar 
+layout.
+TEL-05
+Perda de rede
+Script atual continua disponível; alterações 
+remotas não entram silenciosamente.
+TEL-06
+Nova versão
+Operador recebe aviso e decide se troca; sessão
+em uso mantém snapshot.
+RUN-01
+Reordenar item
+Ordem atualiza para demais usuários em 
+realtime.
+RUN-02
+Cálculo de tempo
+Over/under consistente após concluir item.
+RUN-03
+Permissão
+Usuário sem capability não altera rundown/script.
+
+=== PAGE 23 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+23
+11. Funcionalidades adicionais importantes para 
+uma redação
+Além do que foi explicitamente solicitado, os itens abaixo têm alto valor operacional porque reduzem ferramentas paralelas, erros
+e perda de contexto. A maioria já aparece no documento-base; os itens marcados como “Extensão” complementam a operação 
+broadcast/turno.
+Capacidade
+Origem
+Por que é importante
+Passagem de plantão / handoff
+Extensão
+Resumo do turno, pendências, breaking ativo, 
+fontes aguardadas e riscos para a próxima 
+equipe.
+Mesa de pauta / reunião
+Evolução da agenda
+Tela cheia da semana com criação rápida, 
+atribuição e capacidade da equipe.
+Templates de pauta/matéria
+Já previsto
+Padronizar entrevista, coletiva, serviço, 
+investigação, ao vivo.
+Fact-check estruturado
+Já previsto
+Fato pendente/confirmado/contestado + 
+evidência; pode bloquear aprovação.
+Direito de resposta
+Já previsto
+Prazo, canal, comunicação e vínculo ao 
+trecho/alegação.
+Fontes protegidas
+Já previsto
+Confidencialidade, histórico, pseudônimo e 
+exportação restrita.
+Saved searches/monitoramento
+Já previsto
+Coberturas recorrentes e recuperação rápida.
+Detecção de duplicidade
+Já previsto
+Evitar duas equipes produzindo a mesma pauta 
+e alertar matérias semelhantes.
+Quick create/Command Palette
+Já previsto
+Criar pauta, matéria, upload, fonte, live sem 
+trocar de contexto.
+SLA editorial
+Já previsto em workflow/admin
+Prazo de aprovação, tarefas vencidas, alertas e 
+gargalos.
+Passagem de nota para matéria
+Já previsto em apuração
+Promover citação/nota mantendo origem e 
+timestamp.
+Modo contingência
+Já previsto
+Plano alternativo para breaking/publicação se 
+CMS principal falhar.
+Exportar/Imprimir roteiro
+Complemento broadcast
+Roteiro limpo em PDF/print, útil em estúdio e 
+contingência.
+11.1 Handoff de turno
+☐ 
+“Encerrar turno” gera resumo editável de pautas urgentes, aprovações pendentes, eventos do próximo turno e 
+dependências.
+
+=== PAGE 24 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+24
+☐ 
+Itens precisam ter owner e prioridade; handoff não pode virar texto solto sem vínculo.
+☐ 
+Próxima equipe confirma leitura; confirmação é operacional, não aprovação editorial.
+☐ 
+Breaking ativo aparece sempre no topo.
+☐ 
+Histórico de handoffs pesquisável por data/turno.
+12. Mídia, upload e processamento
+A biblioteca de mídia é dependência compartilhada por matéria, transcrição, teleprompter/rundown e publicação. Deve ser 
+implementada como serviço comum, não como upload diferente em cada tela.
+Submódulo
+Requisitos
+Upload
+Multipart/retomável, progresso, cancelamento, validação MIME real, 
+tamanho, malware scan.
+Storage
+Original privado, URLs assinadas, bucket por ambiente, 
+lifecycle/backup.
+Processamento
+FFmpeg/worker para probe, thumbnails, transcode, áudio extraído, 
+waveform opcional.
+Metadados
+Crédito, legenda, alt, licença, agência, expiração, direitos 
+territoriais/editoriais.
+Derivados
+16:9, 1:1, 4:5, 9:16; focal point; original nunca sobrescrito.
+Deduplicação
+Hash e, opcionalmente, perceptual hash.
+Uso
+Relacionamento N:N com pautas/matérias/rundown; rastrear onde 
+asset foi usado.
+13. Apuração, fontes, entrevistas e fact-check
+☐ 
+Notas com timestamp/autor e tipos: fato, hipótese, pergunta, citação, dado, pendência, alerta.
+☐ 
+Evidência vinculável a fatos: documento, URL, planilha, áudio, vídeo, captura permitida.
+☐ 
+Entrevista com data/local/participantes, consentimento, gravação e transcript.
+☐ 
+Trechos on the record/background/off the record/restrito.
+☐ 
+Checklist de fatos: pendente/confirmado/contestado/inconclusivo.
+☐ 
+Direito de resposta: solicitado em, canal, prazo e resposta recebida.
+☐ 
+Fonte com nível de sensibilidade; telefone/e-mail ocultos sem capability; acesso sensível auditado.
+14. Breaking, live, publicação e distribuição
+14.1 Breaking / live
+☐ 
+Criação rápida de breaking com fato confirmado, fonte e prioridade.
+☐ 
+Alerta para reduzir duplicação de cobertura.
+☐ 
+Nota inicial curta evolui na mesma URL com versões/timestamps.
+
+=== PAGE 25 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+25
+☐ 
+Live blog moderável com posts individuais, mídia, fixação e correção preservando histórico.
+☐ 
+Itens selecionados podem virar push/social após confirmação.
+14.2 Publicação
+☐ 
+Preview desktop/tablet/mobile e por template.
+☐ 
+Agendamento com timezone explícito.
+☐ 
+Fila com pendente/processando/concluída/falhou/parcial.
+☐ 
+Idempotency-Key e retry; não duplicar publicação.
+☐ 
+Rollback como nova versão; despublicação trata cache, busca, app e integrações.
+☐ 
+Checklist SEO, mídia, rights, embargo e versão aprovada antes de publicar.
+15. Busca, notificações, analytics e administração
+Módulo
+MVP recomendado
+Evolução
+Busca
+Postgres FTS/trigram; resultados por domínio e 
+permissão
+OpenSearch quando volume/recall exigir.
+Notificações
+In-app + SSE; pauta atribuída, ajustes, approval, 
+prazo, job de transcrição
+E-mail/push/mensageiro corporativo e digests.
+Analytics
+Tempo pauta->publicação, gargalos, falha de 
+publicação + métricas de conteúdo integradas
+Baselines, alertas anômalos e dashboards por 
+contexto.
+Admin
+Usuários, roles/capabilities, editorias, templates, 
+workflows, checklists, flags
+Integrações, retenção, políticas de mídia, quotas 
+de transcrição.
+Auditoria
+Eventos imutáveis pesquisáveis
+Exportação restrita e retenção conforme política.
+
+=== PAGE 26 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+26
+16. Modelo de dados - extensões necessárias
+Preservar entidades já existentes e criar migrations incrementais. Não recriar banco nem apagar dados para “simplificar” o novo 
+fluxo. Nomes abaixo são conceituais; adaptar ao naming do projeto.
+Entidade
+Campos/relacionamentos essenciais
+Por quê
+Assignment
+id, workspaceId, title, status, priority, editoriaId, 
+dueAt, eventAt, version, createdBy
+Pauta principal.
+AssignmentVersion
+assignmentId, versionNo, snapshotJson, createdBy, 
+reason
+Versionar briefing/metadados e aprovações.
+AssignmentApproval
+assignmentId, versionId, type, status, reviewerId, 
+comment, decidedAt
+Aprovação/correção de pauta.
+AssignmentTask
+assignmentId, ownerId, dueAt, priority, status, 
+dependency
+Produção e dependências.
+Story
+assignmentId, status, currentVersionId, editoriaId
+Conteúdo originado da pauta.
+StoryVersion
+storyId, contentJson, metadataJson, createdBy, 
+publishedRef
+Editor/versionamento.
+Approval
+storyId, storyVersionId, type, reviewerId, decision, 
+reason
+Aprovar versão específica.
+Correction
+storyId, publishedVersionId, category, reason, 
+evidence, status
+Correção pós-publicação.
+MediaAsset
+storageKey, mime, size, duration, checksum, 
+rightsStatus
+Arquivo original e direitos.
+MediaVariant
+mediaId, kind, storageKey, width, height, codec
+Derivados/versionados.
+TranscriptionJob
+mediaId, status, provider, language, progress, 
+errorCode
+Job assíncrono.
+Transcript
+mediaId, jobId, reviewedAt, reviewedBy
+Transcript canônico revisável.
+TranscriptSegment
+transcriptId, startMs, endMs, speakerId, text, 
+confidence
+Timestamp/citação.
+TeleprompterScript
+sourceType/sourceId, sourceVersionId, 
+snapshotText, version, status
+Snapshot rastreável para ar.
+TeleprompterSession
+scriptVersionId, operatorId, startedAt, endedAt, 
+settingsJson
+Uso em estúdio.
+Rundown
+workspaceId, date, title, startAt, targetDuration
+Edição/programa.
+RundownBlock
+rundownId, title, position, targetDuration
+Blocos.
+
+=== PAGE 27 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+27
+Entidade
+Campos/relacionamentos essenciais
+Por quê
+RundownItem
+blockId, storyId, mediaId, scriptId, position, 
+targetDuration, status
+Itens do espelho.
+AuditEvent
+entityType/id, action, actorId, at, reason, 
+metadataMin
+Auditoria editorial imutável.
+16.1 Regras de integridade
+☐ 
+Approval sempre aponta para versionId, nunca apenas storyId/assignmentId.
+☐ 
+Published StoryVersion é imutável; update cria nova versão.
+☐ 
+Assignment cancelada não é hard-deleted por fluxo normal.
+☐ 
+TranscriptSegment precisa de limites de tempo válidos e ordenáveis.
+☐ 
+TeleprompterSession referencia uma versão imutável do script.
+☐ 
+RundownItem usa chave de ordenação estável; concorrência protegida por version/transaction.
+☐ 
+AuditEvent não deve guardar conteúdo sensível completo; referenciar entidade/versão quando possível.
+17. Contratos de API propostos
+Domínio
+Endpoints principais
+Pautas
+GET/POST /v1/assignments; GET/PATCH /{id}; /versions; /submit-
+approval; /approve; /request-changes; /transition; /cancel.
+Board/Agenda
+GET /v1/editorial-board?from&to&view; PATCH 
+/assignments/{id}/schedule; transition via endpoint de workflow.
+Matérias
+POST /v1/stories; GET/PATCH /stories/{id}; /versions; /submit-review; 
+/approve; /publish; /unpublish.
+Correções
+POST /v1/corrections; GET /corrections; /{id}/approve; /{id}/reject; 
+/{id}/apply.
+Mídia
+POST /v1/media/uploads; /complete; GET/PATCH /media/{id}; GET 
+/media.
+Transcrição
+POST /v1/media/{id}/transcriptions; GET /v1/transcriptions/{id}; PATCH 
+/segments; POST /exports/quote.
+Teleprompter
+POST /v1/teleprompter/scripts; GET/PATCH /scripts/{id}; POST /ready; 
+POST /sessions; PATCH /sessions/{id}/end.
+Rundown
+GET/POST /v1/rundowns; GET/PATCH /{id}; POST /blocks; POST /items; 
+PATCH /items/{id}/position/status.
+Busca/notificação
+GET /v1/search; GET/PATCH /v1/notifications; SSE /v1/events.
+Admin
+/v1/admin/users, roles, workflows, templates, policies, transcription-
+providers, feature-flags.
+
+=== PAGE 28 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+28
+17.1 Padrões obrigatórios de API
+☐ 
+OpenAPI/versionamento e schemas de request/response.
+☐ 
+401 para ausência de autenticação; 403 para capability; 409 para conflito; 422/400 para validação conforme padrão do 
+projeto.
+☐ 
+Idempotency-Key em criação crítica/publicação/transcrição quando necessário.
+☐ 
+If-Match/version para edição concorrente.
+☐ 
+Erros com code estável, message segura e correlationId; nunca stack trace no cliente.
+☐ 
+Pagination e filtros consistentes; RBAC aplicado antes de retornar snippets/dados sensíveis.
+18. Segurança, LGPD, auditoria e observabilidade
+Tema
+Requisito mínimo
+Auth
+Usar solução existente; MFA/step-up para perfis/ações críticas quando 
+previsto.
+RBAC
+Backend como autoridade; capability por editoria/conteúdo; admin técnico 
+não vira editor automaticamente.
+XSS/HTML
+Sanitização forte no editor/embeds; CSP; whitelist.
+CSRF/SSRF
+Proteção conforme modelo de sessão e validação de URLs/embeds.
+Uploads
+MIME real, limites, malware scan, storage fora de árvore executável, URLs
+assinadas.
+Fontes
+Criptografia, acesso por escopo, exportação restrita e auditada.
+Transcrição
+Policy de provider; minimizar dados; permitir provider local para conteúdo 
+restrito.
+Teleprompter remoto
+Sessão autenticada e curta; não expor script em URL pública.
+Logs
+Sem tokens, senhas, transcript confidencial ou texto completo de fonte 
+sensível.
+Observabilidade
+Sentry/OTel + correlation ID; métricas de fila, job, upload, editor, 
+publicação.
+Backups
+Restore drill; RPO/RTO por criticidade; migrations versionadas.
+18.1 Métricas técnicas a instrumentar
+
+API p95/p99 por endpoint crítico e taxa de erro.
+
+Autosave: tempo até persistência, conflitos e recuperações.
+
+Fila: jobs pendentes, tempo de espera, retries, dead-letter/falhas.
+
+Transcrição: duração da mídia vs tempo total do job, taxa de falha e provider.
+
+Upload: throughput, retomadas e falhas.
+
+=== PAGE 29 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+29
+
+Publicação: latência, falha, retry e reconciliação.
+
+Realtime: conexões, reconexões e eventos perdidos/atrasados.
+
+Client: Web Vitals, crashes e erros por release.
+19. Plano de implementação passo a passo
+Regra de execução - 
+Cada fase segue ANALISAR -> IMPLEMENTAR -> TESTAR -> CORRIGIR -> 
+REGRESSÃO -> CHECKPOINT. Não iniciar a próxima com testes obrigatórios falhando.
+Fase
+Objetivo
+Implementação
+Gate de saída
+Fase 0 - Auditoria técnica do repositório
+Obrigatória antes de alterar a base
+Mapear 
+rotas/componentes/APIs/banco/RBAC/tes
+tes existentes; atualizar 
+REQUIREMENTS_MATRIX e 
+IMPLEMENTATION_STATUS; rodar 
+lint/typecheck/tests/build; confirmar stack 
+real.
+Nenhuma feature nova. Saída: baseline e
+gaps confirmados por código.
+Fase 1 - Ações primárias e navegação
+Fechar lacunas de UX sem reescrever 
+shell
+Adicionar “Nova pauta”, “Nova matéria” 
+conforme policy, quick create, sidebar por
+capability, deep links de dashboard.
+Testes de navegação, permission gating, 
+responsividade e regressão visual.
+Fase 2 - Pauta CRUD + workspace
+Tornar Pautas operacional
+Form/wizard, autosave de rascunho, 
+workspace, tarefas, activity, versões 
+básicas, APIs e migrations.
+E2E criar->editar->reabrir; conflito; 
+validação; RBAC.
+Fase 3 - Aprovação/correção de pauta
+Adicionar governança antes da execução
+AssignmentVersion + 
+AssignmentApproval; 
+submit/approve/request changes/reject; 
+notificações e fila.
+E2E pauta devolvida->corrigida-
+>reaprovada; versão preservada; 403.
+Fase 4 - Kanban + Agenda + Mesa da 
+Semana
+Gestão visual unificada
+dnd-kit, calendário, dias da semana, 
+filtros e mutations server-authoritative; 
+realtime seletivo.
+Coerência lista/kanban/calendário; drag 
+proibido; timezone; mobile fallback.
+Fase 5 - Story creation + editor
+Fechar produção textual
+Story ligada à pauta, Tiptap, autosave, 
+versioning, inspector, preview básico, 
+comentários.
+Crash/recovery, offline draft, formatação, 
+link mídia, conflito.
+Fase 6 - Aprovação de matéria + 
+correções
+Fechar ciclo editorial
+Fila operacional, checklist, approval por 
+versão, jurídico condicional, Correction 
+workflow.
+E2E pauta->story->review->changes-
+>approve; correção publicada.
+Fase 7 - Mídia e processamento
+Infra para arquivo real
+S3/MinIO, multipart/tus, FFmpeg worker, 
+metadata/direitos, thumbnails/derivados.
+Arquivos grandes, retomada, MIME falso,
+rights block, dedup.
+Fase 8 - Transcrição
+Acelerar entrevistas e produção
+TranscriptionJob/Transcript/Segments, 
+provider adapter, player sincronizado, 
+revisão e export de citações.
+Provider fail/retry, timestamps, baixa 
+confiança, permissions, duplicate job.
+Fase 9 - Teleprompter
+Operação broadcast básica
+Script/version, presenter view fullscreen, 
+speed, font, mirror, markers, wake lock, 
+offline snapshot.
+Fullscreen, pause, resume, network loss, 
+version switch, a11y controls.
+Fase 10 - Rundown/Espelho
+Orquestração de programa
+Programa/blocos/itens, duração, 
+reordenação realtime, link com 
+scripts/media/stories.
+Order concurrency, timing, multiuser, 
+permissions.
+
+=== PAGE 30 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+30
+Fase
+Objetivo
+Implementação
+Gate de saída
+Fase 11 - Apuração/Fontes/Fact-check
+Centralizar evidências
+Notas, entrevistas, source privacy, 
+evidence, fact checklist, direito de 
+resposta.
+Confidential access, audit, contested fact 
+block.
+Fase 12 - Busca/Notificações/Realtime
+Operação diária fluida
+FTS, central de notificações, SSE, 
+mentions, saved searches.
+Permissão no resultado, reconnect, 
+duplicate notification.
+Fase 13 - Publicação/SEO/Distribuição
+Completar saída multicanal
+Preview, schedule, publish/retry, rollback,
+SEO, home/social/push/newsletter 
+conforme integrações.
+Embargo, idempotency, schedule 
+timezone, rollback, failed distribution.
+Fase 14 - Breaking/Live + Analytics
+Operação avançada
+Breaking rápido, live moderation, 
+métricas editoriais/operacionais.
+Same URL update, history, moderation, 
+baseline analytics.
+Fase 15 - PWA/offline + hardening
+Resiliência e produção
+Offline seguro, accessibility, security 
+audit, performance, observability, 
+backups, runbooks.
+E2E completo, security, accessibility, 
+load, restore drill.
+19.1 Ordem recomendada de entregas visíveis
+28.
+Primeiro fechamento operacional: Pauta CRUD -> aprovação/correção -> Kanban/Semana.
+29.
+Segundo fechamento operacional: Matéria -> editor -> revisão/aprovação -> correção.
+30.
+Terceiro: Mídia -> transcrição -> teleprompter -> rundown.
+31.
+Quarto: Apuração/fontes/fact-check + busca/notificações.
+32.
+Quinto: Publicação/distribuição/live/analytics e hardening.
+20. Estratégia de testes e gates de qualidade
+20.1 Pirâmide de testes
+Nível
+Ferramenta sugerida
+Cobertura
+Unitário
+Vitest/Jest
+Schemas, guards, estado, formatadores, cálculo 
+de duração, regras de workflow.
+Componentes
+Testing Library
+Forms, dialogs, editor blocks, board cards, 
+teleprompter controls.
+Integração
+MSW + API/test DB
+Query cache + components; contratos; worker 
+adapters.
+E2E
+Playwright
+Fluxos de pauta, matéria, approval, correction, 
+transcription, teleprompter e publish.
+Acessibilidade
+axe + manual
+Teclado, focus, labels, dialogs, editor, board e 
+presenter controls.
+Segurança
+Testes authz + scanner/pentest
+IDOR, XSS, upload, CSRF, rate limits, RBAC.
+Performance
+k6/Artillery + Web Vitals
+Editor, listas, board, uploads, jobs e publicação.
+
+=== PAGE 31 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+31
+20.2 Matriz E2E crítica
+ID
+Fluxo
+Aceite
+E2E-01
+Repórter cria pauta -> envia -> editor pede ajuste
+-> corrige -> aprova -> atribui.
+Sem perda de versões; notificações corretas.
+E2E-02
+Pauta aprovada -> criar matéria -> escrever -> 
+enviar -> editor devolve -> corrigir -> aprovar.
+Approval aponta para versão correta.
+E2E-03
+Mover pauta no Kanban e na Semana.
+Todas as views convergem para o mesmo 
+estado.
+E2E-04
+Dois usuários editam pauta/matéria concorrente.
+Conflito explícito; nenhum dado perdido.
+E2E-05
+Upload de vídeo -> transcrever -> revisar -> 
+enviar citação para matéria.
+Timestamp/source preservados.
+E2E-06
+Story aprovada -> criar script -> teleprompter -> 
+queda de rede.
+Script continua; snapshot não muda 
+silenciosamente.
+E2E-07
+Rundown com itens -> reordenar -> marcar no 
+ar/concluído.
+Realtime e cálculo de duração consistentes.
+E2E-08
+Publicação agendada com embargo.
+Antes bloqueado; depois publica uma vez.
+E2E-09
+Correção substancial de publicada.
+Nova versão, nota/histórico e reaprovação 
+quando regra exige.
+E2E-10
+Usuário sem capability chama endpoint 
+diretamente.
+403; UI e API coerentes.
+E2E-11
+Offline durante edição curta.
+Draft preservado; transição crítica não é 
+simulada offline.
+E2E-12
+Falha de worker/provider.
+Estado recuperável; retry sem duplicação.
+20.3 Comandos/gates
+Adaptar aos scripts existentes. Se algum não existir, criar uma implementação real; nunca um script que apenas retorna sucesso.
+npm run lint
+npm run typecheck
+npm run test
+npm run test:unit
+npm run test:integration
+npm run test:e2e
+npm run build
+
+=== PAGE 32 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+32
+☐ 
+Zero erros de lint/typecheck no código alterado.
+☐ 
+Unit/integration relacionados ao módulo passam.
+☐ 
+E2E crítico do módulo passa.
+☐ 
+Regressão dos módulos dependentes passa.
+☐ 
+Build de produção passa.
+☐ 
+Responsividade 320/375/390/768/1024/1366/1440/1920 verificada.
+☐ 
+Loading/empty/error/offline definidos.
+☐ 
+Acessibilidade do fluxo alterado revisada.
+☐ 
+Documentação e requirements matrix atualizadas.
+21. Riscos e decisões arquiteturais
+Risco
+Prob.
+Impacto
+Mitigação
+Implementar novas features sobre 
+contratos ainda instáveis
+Média
+Alto
+Fase 0 obrigatória; congelar 
+contratos por módulo; OpenAPI e 
+tests.
+Workflow no front divergir do 
+backend
+Alta
+Crítico
+Servidor retorna 
+allowedTransitions/capabilities; front
+não decide sozinho.
+Drag/drop causar alteração inválida
+Média
+Alto
+Mutation + guardas + rollback 
+visual.
+Transcrição expor conteúdo 
+confidencial
+Média
+Crítico
+Provider policy, opção local, access 
+control, minimização.
+Fila/job duplicar processamento
+Média
+Alto
+Idempotency key, eventId, unique 
+constraints, retry controlado.
+Teleprompter atualizar texto no ar 
+sem consentimento
+Média
+Alto
+Snapshot por versão; aviso de nova
+versão; troca manual.
+Rundown com multiusuário perder 
+ordem
+Média
+Alto
+Version/transaction, position key, 
+realtime sequence.
+Mídia consumir storage sem política
+Alta
+Médio
+Lifecycle, quotas, retenção, 
+derivados regeneráveis.
+Permissão “Admin” ganhar poder 
+editorial indevido
+Média
+Crítico
+Papéis separados; capability 
+específica; audit.
+UI parecer pronta antes do backend
+Alta
+Alto
+Status de implementação por 
+feature; aceite só após E2E.
+
+=== PAGE 33 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+33
+21.1 ADRs recomendadas
+Decisão
+Regra
+ADR-001 - Preservar a stack existente
+Não migrar framework/ORM/design system se a base está funcional; 
+justificar toda nova dependência.
+ADR-002 - Backend é autoridade de workflow
+Allowed transitions e permissions são calculadas no servidor.
+ADR-003 - Versionar antes de aprovar
+Pauta, matéria e script são aprovados por versão/snapshot.
+ADR-004 - Jobs pesados são assíncronos
+FFmpeg, transcrição, derivados e distribuição não rodam na request 
+web.
+ADR-005 - Agenda/Kanban são projeções
+Uma única fonte de verdade de Assignment/Story.
+ADR-006 - Teleprompter usa snapshot
+Conteúdo no ar não muda por edição remota silenciosa.
+ADR-007 - Busca começa simples
+Postgres FTS/trigram; OpenSearch apenas quando necessidade for 
+medida.
+ADR-008 - Realtime por necessidade
+SSE para atualização unidirecional; WebSocket/CRDT somente onde 
+necessário.
+22. Estratégia de release e feature flags
+☐ 
+Liberar criação/aprovação de pauta por workspace/editoria primeiro em homologação.
+☐ 
+Kanban/calendário atrás de feature flag até mutations e realtime estarem estáveis.
+☐ 
+Transcrição por provider e por grupo de usuários; quotas configuráveis.
+☐ 
+Teleprompter e Rundown ativados apenas em equipes broadcast inicialmente.
+☐ 
+Correções pós-publicação ativadas somente após audit/permissions revisados.
+☐ 
+Canary/preview por PR e rollback rápido; migrations compatíveis com versão anterior durante deploy progressivo.
+22.1 Variáveis/configurações esperadas
+Grupo
+Exemplos sem valores
+Database
+DATABASE_URL
+Redis/Jobs
+REDIS_URL / QUEUE_PREFIX
+Object storage
+OBJECT_STORAGE_ENDPOINT, BUCKET, REGION, 
+ACCESS_KEY, SECRET_KEY
+Transcription
+TRANSCRIPTION_PROVIDER, TRANSCRIPTION_API_KEY, 
+TRANSCRIPTION_MODEL/OPTIONS
+Media
+FFMPEG_PATH, MAX_UPLOAD_SIZE, ALLOWED_MIME_TYPES
+
+=== PAGE 34 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+34
+Grupo
+Exemplos sem valores
+Observability
+SENTRY_DSN, OTEL_EXPORTER_ENDPOINT, RELEASE
+Publishing
+CMS_BASE_URL, CMS_TOKEN/credential ref
+Realtime
+EVENT_STREAM_URL / WebSocket config
+Security
+SESSION/JWT secret refs, OIDC/SAML configuration
+Feature flags
+Provider/SDK config or DB-backed flags
+23. Critérios para considerar a aplicação 
+operacional
+Importante - 
+“Build passou” não é sinônimo de “redação pode operar”. A aprovação de produção exige 
+fechamento funcional, segurança, dados, observabilidade e contingência.
+☐ 
+Usuário autorizado consegue criar, corrigir, aprovar e executar uma pauta de ponta a ponta.
+☐ 
+Pauta gera matéria; matéria passa por revisão/ajustes/aprovação e mantém versões.
+☐ 
+Agenda e Kanban atualizam o mesmo dado e respeitam guardas.
+☐ 
+Upload e mídia não perdem arquivo em reconexão e não aceitam conteúdo perigoso.
+☐ 
+Transcrição é assíncrona, revisável e preserva timestamps/source.
+☐ 
+Teleprompter usa snapshot versionado e continua durante falha breve de rede.
+☐ 
+Rundown, se ativado, suporta ordem/duração/multiusuário sem perda silenciosa.
+☐ 
+RBAC é testado por API, não só pela UI.
+☐ 
+Correção publicada mantém versão anterior e trilha de aprovação.
+☐ 
+Erros possuem correlation ID; logs não vazam conteúdo sensível.
+☐ 
+Backups e restore foram testados; existe plano de contingência para publicação/breaking.
+☐ 
+WCAG 2.2 AA é meta verificada nos fluxos críticos.
+☐ 
+E2E, integração, segurança, acessibilidade e build passam no pipeline.
+23.1 Resultado desta auditoria
+Dimensão
+Conclusão
+Visual/UX
+BASE APROVADA PARA EVOLUÇÃO - coerente e reutilizável.
+Ciclo editorial
+NÃO CONCLUÍDO - telas-base existem, mas 
+criação/edição/aprovação real não foi demonstrada.
+Agenda/Kanban
+INCOMPLETO - requisitos previstos; calendário/kanban operacional 
+não evidenciados.
+
+=== PAGE 35 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+35
+Dimensão
+Conclusão
+Transcrição
+PENDENTE - prevista no documento, não evidenciada nas telas.
+Teleprompter/Rundown
+NOVO ESCOPO - recomendados para operação broadcast.
+Segurança/API/DB/Testes
+NÃO CERTIFICADOS - exigem acesso ao repositório/ambiente.
+Recomendação
+Executar Fase 0 técnica e então implementar Fases 1-6 antes de 
+considerar a redação operacional; depois mídia/transcrição/broadcast.
+Apêndice A - Mapa alvo de rotas
+Rota
+Tela
+/
+Dashboard
+/pautas
+Lista de pautas
+/pautas/nova
+Nova pauta
+/pautas/[id]
+Workspace de pauta
+/pautas/[id]/versoes
+Versões/compare
+/agenda
+Calendário editorial
+/mesa
+Mesa do dia/semana
+/kanban
+Kanban editorial
+/materias
+Lista de matérias
+/materias/nova
+Nova matéria
+/materias/[id]/editar
+Editor
+/materias/[id]/preview
+Preview
+/aprovacoes
+Fila de aprovações
+/correcoes
+Correções
+/midia
+Biblioteca
+
+=== PAGE 36 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+36
+Rota
+Tela
+/midia/[id]
+Detalhe/derivados
+/transcricoes/[id]
+Transcript + player
+/teleprompter
+Scripts
+/teleprompter/[id]
+Editor/preview
+/teleprompter/[id]/apresentar
+Presenter mode
+/rundown
+Edições/programas
+/rundown/[id]
+Espelho
+/fontes
+Fontes
+/ao-vivo/[id]
+Live
+/publicacoes
+Fila/histórico
+/analytics
+Analytics
+/notificacoes
+Central
+/admin
+Admin
+/auditoria
+Audit log
+Apêndice B - Eventos de domínio adicionais
+Evento
+Consumidores típicos
+assignment.version_created
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+assignment.submitted_for_approval
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+assignment.changes_requested
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+assignment.approved
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+assignment.reopened
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+assignment.cancelled
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+
+=== PAGE 37 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+37
+Evento
+Consumidores típicos
+story.created
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+story.autosaved
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+story.submitted_for_review
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+story.changes_requested
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+story.approved
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+story.published
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+story.updated_after_publish
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+correction.requested
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+correction.approved
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+correction.applied
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+media.upload_started
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+media.uploaded
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+media.processed
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+media.rights_expiring
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+transcription.requested
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+transcription.processing
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+transcription.completed
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+transcription.failed
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+transcription.reviewed
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+teleprompter.script_created
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+teleprompter.script_ready
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+teleprompter.session_started
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+teleprompter.session_ended
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+
+=== PAGE 38 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+38
+Evento
+Consumidores típicos
+rundown.created
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+rundown.item_moved
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+rundown.item_on_air
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+rundown.item_completed
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+approval.requested
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+approval.granted
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+approval.rejected
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+notification.created
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+publication.started
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+publication.completed
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+publication.failed
+Auditoria, notificações, realtime, métricas e automações desacopladas.
+Apêndice C - Definition of Done por módulo
+☐ 
+Requisito rastreado no REQUIREMENTS_MATRIX.
+☐ 
+Feature implementada sem quebrar contrato existente.
+☐ 
+Migration/rollback definidos quando houver mudança de dados.
+☐ 
+RBAC/capabilities verificadas no front e backend.
+☐ 
+Loading, empty, error, offline e conflict state cobertos.
+☐ 
+Auditoria/eventos relevantes implementados.
+☐ 
+Testes unitários/componentes/integração adequados.
+☐ 
+E2E crítico passa e regressão relacionada passa.
+☐ 
+Acessibilidade e responsividade revisadas.
+☐ 
+Observabilidade e error handling instrumentados.
+☐ 
+Documentação/API atualizadas.
+☐ 
+Feature flag e plano de rollback quando necessário.
+Apêndice D - Prompt de execução para cada fase
+Para cada fase, o agente de programação deve receber a especificação original, este relatório e o estado atualizado do 
+repositório. O contrato de execução abaixo evita “implementar por aparência”.
+33.
+Leia requisitos da fase e identifique arquivos, endpoints, entidades e testes já existentes.
+34.
+Não altere módulos fora do escopo sem dependência comprovada.
+35.
+Antes de codar, apresente plano curto e riscos; depois implemente.
+36.
+Crie/ajuste migrations sem apagar dados existentes.
+
+=== PAGE 39 ===
+NEWSROOM 360  |  AUDITORIA FUNCIONAL E PLANO DE EVOLUÇÃO
+Página 
+39
+37.
+Implemente autorização no backend e UX de capability no front.
+38.
+Implemente testes listados no gate da fase.
+39.
+Rode lint, typecheck, unit, integration, E2E relacionado e build.
+40.
+Se qualquer teste falhar, corrija e repita; não avance.
+41.
+Atualize IMPLEMENTATION_STATUS e REQUIREMENTS_MATRIX.
+42.
+Relate arquivos alterados, APIs, migrations, testes e pendências reais.
+Conclusão
+A base atual já cumpre a função de uma boa fundação visual. O próximo salto de maturidade não é adicionar mais páginas 
+vazias; é fechar fluxos reais com persistência, versionamento, aprovação e testes. A sequência recomendada começa por Pautas
+e seu workflow, passa por Kanban/Agenda, fecha Matéria/Revisão, e só então expande para processamento de mídia, 
+transcrição e recursos de estúdio como Teleprompter e Rundown. Essa ordem preserva a arquitetura anterior, reduz retrabalho e 
+transforma o Newsroom 360 em ferramenta operacional de redação, não apenas em protótipo de interface.
+Próximo passo técnico - 
+Dar ao agente acesso ao repositório e executar a Fase 0 deste relatório. Somente 
+depois confirmar migrations, endpoints e componentes exatos de cada fase.

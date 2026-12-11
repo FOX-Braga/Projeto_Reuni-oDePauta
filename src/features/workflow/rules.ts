@@ -1,4 +1,4 @@
-import type { Role, Status, User, Story } from "@/types/domain";
+import type { Role, Status, User, Story, Assignment } from "@/types/domain";
 import { assert } from "@/lib/errors";
 export const editorialRoles: Role[] = ["editor", "chief"];
 export function isEditor(user: User) {
@@ -9,6 +9,12 @@ export function inScope(user: User, desk: string) {
 }
 export function canCreateAssignment(user: User) {
   return ["reporter", "producer", "editor", "chief"].includes(user.role);
+}
+export function canEditAssignment(
+  user: User,
+  assignment: Pick<Assignment, "assignee_id" | "desk">,
+) {
+  return assignment.assignee_id === user.id || (isEditor(user) && inScope(user, assignment.desk));
 }
 export function canReadStory(user: User, story: Pick<Story, "author_id" | "desk" | "status">) {
   return (

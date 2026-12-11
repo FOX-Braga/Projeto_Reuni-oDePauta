@@ -711,6 +711,7 @@ summary:focus-visible {
   color: var(--orange);
 }
 .table-scroll {
+  position: relative;
   width: 100%;
   overflow-x: auto;
 }
@@ -1086,6 +1087,86 @@ summary:focus-visible {
   gap: 15px;
   border-bottom: 1px solid var(--line);
 }
+.rundown-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.rundown-list {
+  min-width: 0;
+}
+.rundown-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+  padding: 20px;
+  border-bottom: 1px solid var(--line);
+  align-items: end;
+}
+.rundown-filters .input {
+  width: 100%;
+  min-width: 0;
+}
+.rundown-list-meta,
+.rundown-pagination,
+.rundown-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.rundown-list-meta,
+.rundown-pagination {
+  padding: 16px 20px;
+}
+.rundown-cards {
+  display: grid;
+  gap: 16px;
+  padding: 0 20px;
+}
+.rundown-card {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rundown-card h2 {
+  font-size: 17px;
+  margin: 0;
+}
+.rundown-card-head p {
+  margin: 4px 0;
+  color: var(--muted);
+}
+.rundown-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.rundown-facts dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.rundown-facts dd {
+  margin: 4px 0 0;
+}
+.rundown-notice {
+  padding: 12px 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.rundown-status-on_air {
+  background: #fce7e7;
+  color: #922424;
+}
+.rundown-status-ready {
+  background: #e5f3ec;
+  color: #276246;
+}
 .tabs {
   display: flex;
   align-items: center;
@@ -1277,6 +1358,50 @@ summary:focus-visible {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 17px;
+}
+.assignment-form fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.assignment-section {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.assignment-section summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.assignment-sensitive {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 17px;
+  font-size: 12px;
+}
+.assignment-sensitive input {
+  width: auto;
+}
+.field .field-error {
+  color: #b42318;
+}
+.field [aria-invalid="true"] {
+  border-color: #b42318;
+}
+.priority-breaking {
+  color: #b42318;
+  background: #fff1f0;
+  font-weight: 700;
+}
+.assignment-planning {
+  overflow-wrap: anywhere;
+}
+.assignment-planning h3 {
+  font-size: 13px;
+  margin-top: 22px;
 }
 .dialog-actions {
   display: flex;
@@ -2615,6 +2740,39 @@ summary:focus-visible {
   .notification-row > div {
     flex-basis: 70%;
   }
+}
+.security-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 24px;
+}
+.security-panel {
+  padding: 24px;
+  min-width: 0;
+}
+.security-panel > p {
+  margin: 12px 0 24px;
+}
+.security-sessions {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+}
+.security-sessions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.security-sessions li > div {
+  display: grid;
+  gap: 6px;
+}
+.security-sessions span {
+  font-size: 12px;
 }
 @media (prefers-reduced-motion: reduce) {
   * {

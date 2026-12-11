@@ -1,0 +1,20 @@
+{
+  "command": "npm.cmd run test:e2e",
+  "exit_code": 0,
+  "tests": 7,
+  "passed": 7,
+  "failed": 0,
+  "durationSeconds": 46.2,
+  "browser": "Microsoft Edge",
+  "database": "Temporário e isolado, configurado pelo Playwright",
+  "evidence": "Resumo dos resultados observados na execução desta auditoria. A saída do terminal foi truncada pelo limite da ferramenta; este JSON não é uma transcrição integral.",
+  "scenarios": [
+    "Configuração, equipe, produção, revisão e publicação pelo navegador",
+    "Login responsivo nas oito resoluções especificadas",
+    "Extensão que adiciona atributo ao body não causa erro de hidratação",
+    "Pauta completa: validação, erro de API, clique repetido, edição, reload e oito larguras",
+    "Resposta perdida depois de salvar: reenvio recupera uma única pauta",
+    "Administração orienta acesso editorial, cadastra e edita permissões",
+    "Segurança da conta, sessões, erros, teclado e troca de senha"
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "pdf": {
+    "name": "Newsroom360_Adendo_Espelho_do_Jornal.pdf",
+    "sha256": "4b4e6d6c60551372636ede8e0bce65d1f0596bbf615b1e6f54bcd7ffec4f4d8b",
+    "pages": 14,
+    "extraction": "ToUnicode + BT/ET + hexadecimal glyphs, ordem de StructParents; ilustrações inspecionadas separadamente",
+    "unknownGlyphs": 0,
+    "unsupportedText": 0,
+    "counts": [
+      {
+        "page": 1,
+        "textBlocks": 28
+      },
+      {
+        "page": 2,
+        "textBlocks": 54
+      },
+      {
+        "page": 3,
+        "textBlocks": 55
+      },
+      {
+        "page": 4,
+        "textBlocks": 93
+      },
+      {
+        "page": 5,
+        "textBlocks": 53
+      },
+      {
+        "page": 6,
+        "textBlocks": 87
+      },
+      {
+        "page": 7,
+        "textBlocks": 73
+      },
+      {
+        "page": 8,
+        "textBlocks": 93
+      },
+      {
+        "page": 9,
+        "textBlocks": 87
+      },
+      {
+        "page": 10,
+        "textBlocks": 89
+      },
+      {
+        "page": 11,
+        "textBlocks": 93
+      },
+      {
+        "page": 12,
+        "textBlocks": 110
+      },
+      {
+        "page": 13,
+        "textBlocks": 62
+      },
+      {
+        "page": 14,
+        "textBlocks": 41
+      }
+    ]
+  },
+  "prompt": {
+    "path": "C:/Users/notel/.codex/attachments/e53ef402-a92e-4224-bc1f-7500b41ac04b/Pasted text.txt",
+    "bytes": 26556,
+    "sha256": "1df8b680a67e985665a96ff8e0efda4327ee523ff723b87e89250420da827781"
+  },
+  "previousSources": [
+    {
+      "path": "docs/sources/SPECIFICATION.txt",
+      "bytes": 60319,
+      "sha256": "3cbf178e3c1a6367f79bdf4aa6391cb45131f98171c305e5c22f1e92a0ca4511"
+    },
+    {
+      "path": "docs/sources/MASTER_PROMPT.md",
+      "bytes": 33056,
+      "sha256": "37b5f21a61950b06e12425a9098a37114ea6539fcb854f7b289ef47c13187622"
+    },
+    {
+      "path": "docs/sources/PHASE_PROMPTS.md",
+      "bytes": 28842,
+      "sha256": "21bc8157e4b96c9a40f053c38796271e5a306dfb56b290545d80002f0929dfbb"
+    },
+    {
+      "path": "docs/sources/EVOLUTION_PROMPT.md",
+      "bytes": 27689,
+      "sha256": "68280a9242469eaee2007be58749c2860a1801ca6c2bb633660631fa70a04338"
+    },
+    {
+      "path": "docs/sources/EVOLUTION_AUDIT_PDF.txt",
+      "bytes": 69026,
+      "sha256": "d84118120f20a9bd2cd309f79fdcc12bde9feaa0e5491b569d4df552ecd5e5a0"
+    }
+  ],
+  "images": [
+    "data/espelho-audit-pdf/image-72.png",
+    "data/espelho-audit-pdf/image-180.png",
+    "data/espelho-audit-pdf/image-511.png"
+  ]
+}

@@ -459,6 +459,11 @@ export function AdminView() {
                       <Button
                         variant="ghost"
                         disabled={p.id === user.id}
+                        title={
+                          p.id === user.id
+                            ? "Esta é sua conta. Use outra conta administrativa para alterar suas permissões."
+                            : "Alterar papel, editoria e status desta pessoa"
+                        }
                         onClick={() => {
                           setEditing(p);
                           setModal(true);
@@ -504,7 +509,15 @@ export function AdminView() {
               </>
             )}
             <Field label="Papel">
-              <select name="role" defaultValue={editing?.role ?? "reporter"}>
+              <select
+                name="role"
+                defaultValue={
+                  editing?.role ??
+                  (resource.data?.some((p) => p.active && ["chief", "editor"].includes(p.role))
+                    ? "reporter"
+                    : "chief")
+                }
+              >
                 {roles.map((r) => (
                   <option key={r} value={r}>
                     {roleLabels[r]}

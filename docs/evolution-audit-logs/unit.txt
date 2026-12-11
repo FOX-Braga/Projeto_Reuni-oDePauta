@@ -1,0 +1,13 @@
+
+> newsroom-360@0.1.0 test:unit
+> vitest run src/tests/unit
+
+
+ RUN  v4.1.12 C:/Users/notel/Documents/GitHub/Projeto_ReuniãoDePauta
+
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  11:46:48
+   Duration  1.96s (transform 203ms, setup 0ms, import 762ms, tests 327ms, environment 0ms)
+

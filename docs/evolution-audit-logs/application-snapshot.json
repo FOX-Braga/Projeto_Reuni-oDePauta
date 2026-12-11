@@ -1,0 +1,185 @@
+{
+  "note": "Snapshot final dos arquivos de aplica??o, incluindo arquivos ainda n?o commitados do checkpoint anterior. N?o ? snapshot de HEAD.",
+  "entries": [
+    {
+      "file": "e2e/newsroom.spec.ts",
+      "sha256": "de899a13ac753e8b522919a4983435ae1559917fcdaa4ae52eaf9ed1660347ae"
+    },
+    {
+      "file": "migrations/001_initial.sql",
+      "sha256": "d83e11df8dadc308f3bb4cb59fccf4b3e4cef8fa344ceeab23f59b4659bf9710"
+    },
+    {
+      "file": "migrations/002_session_management.sql",
+      "sha256": "2a4a81e457f3117f83c5f88db6dd23fee7d1a2f95707d0bce91cfd478fec34bd"
+    },
+    {
+      "file": "next.config.ts",
+      "sha256": "cb05aad9fe87820cd4556ca64bc0b4439567f20200a0889e047c429adbc9d797"
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "c7b27f94beefa62dd17bc12f1b4fdb088f486d02acf206c5f3ba29f526dd3d99"
+    },
+    {
+      "file": "package.json",
+      "sha256": "94fd3b19113ca0137ad5d51ce47ccff078880aeb0eb06188da746acae3940da9"
+    },
+    {
+      "file": "playwright.config.ts",
+      "sha256": "dddb3909a0635178773dc2c16f85e71bfd439adcf066b661e30f11ac9269814c"
+    },
+    {
+      "file": "src/app/(workspace)/[[...section]]/page.tsx",
+      "sha256": "e03c5062586c0fbbdb3e01ff5ed0e9d0127b4f98296dbe3113adfcc093a94944"
+    },
+    {
+      "file": "src/app/(workspace)/layout.tsx",
+      "sha256": "7838c3779fb71a73e033353ad576acd28a0c8f79213bcdd1f4e779f4cd797877"
+    },
+    {
+      "file": "src/app/api/health/route.ts",
+      "sha256": "d9e868d443b81aaf470d57fff1901875a037c10036935df0374765c7f89e86f1"
+    },
+    {
+      "file": "src/app/api/v1/[...path]/route.ts",
+      "sha256": "912b68ca90421593ce49e4fab978bb705573e6ac7b5d6b91ac6d2e396081d563"
+    },
+    {
+      "file": "src/app/error.tsx",
+      "sha256": "92330cb5d19d7211044f2232dc0c70952ae70d10168602af430cfb1593999440"
+    },
+    {
+      "file": "src/app/layout.tsx",
+      "sha256": "cee99f8ce45cd45824398cb94ce8fef2cb348eaa17a64ee9bd736592630c7aae"
+    },
+    {
+      "file": "src/app/loading.tsx",
+      "sha256": "9932719dfa9d7d6eda13e8e48fdb27166df9ebc7a0771497aaa4a55cadf8cec0"
+    },
+    {
+      "file": "src/app/login/page.tsx",
+      "sha256": "aa956d5492f0ad15e4cf3e3906959de217d2012be0d9f3916b5c522f27929284"
+    },
+    {
+      "file": "src/app/not-found.tsx",
+      "sha256": "1cec5d749cc1220792154e5d7aae9a2886987d1c486618e00e557f5a711145a1"
+    },
+    {
+      "file": "src/app/noticias/[slug]/page.tsx",
+      "sha256": "e2788cabe6ebc372c1f15a27f8e5b2e190af2dd7bdfbd4688d89b55335ea049a"
+    },
+    {
+      "file": "src/components/shell.tsx",
+      "sha256": "310a6048c319b3ce419519d4b03e799f93ff73516e930fc8917a9c5674a62639"
+    },
+    {
+      "file": "src/components/ui.tsx",
+      "sha256": "0b18e9112be7f7d4d51966d5909b0ef9a5963d77f29853f7025f06afa4f4dbee"
+    },
+    {
+      "file": "src/features/assignments/service.ts",
+      "sha256": "f579758274526c3808eaab8a311fc939c437ffef1a1ecaba25bc092b0fa0430d"
+    },
+    {
+      "file": "src/features/assignments/views.tsx",
+      "sha256": "3f10c8c8cffb110ebea7aa9a25f543f8aa902c3ed31cd724fdef71360651e60c"
+    },
+    {
+      "file": "src/features/auth/login-form.tsx",
+      "sha256": "84a6ba4ee804e347b5fb0f70b4ed860a5106c1d0e292a16aae9644c1bb2847a9"
+    },
+    {
+      "file": "src/features/auth/security-view.tsx",
+      "sha256": "e3ed341954116c6755c4392f50bf3e703a63afb0e93d2ea883d954b662fe1fe5"
+    },
+    {
+      "file": "src/features/auth/service.ts",
+      "sha256": "c469eca50ab62e19a054d9b862dfe3dcc1fd44d9549d515a74578ce2e5583dfa"
+    },
+    {
+      "file": "src/features/auth/types.ts",
+      "sha256": "02ebe3f508dfd740b0090490136c90a62dfca947ffe19fa2d2380b3c7842fb1d"
+    },
+    {
+      "file": "src/features/sources/service.ts",
+      "sha256": "27834feefb60205d619ff80fb997d8d52c46c2ffd1cfc4ecb7a45f13d986734a"
+    },
+    {
+      "file": "src/features/stories/service.ts",
+      "sha256": "d6add90f179dbf378fb5e62619c8044a35638754c81a34ed0d549f00e81cd082"
+    },
+    {
+      "file": "src/features/stories/views.tsx",
+      "sha256": "e5f03806e353730ef3e615c8f1b5c4b73f664e992bcd64ad6aee742ba875a7be"
+    },
+    {
+      "file": "src/features/workflow/rules.ts",
+      "sha256": "4517ea417bd03454ec78978f0c33e2dc628e70e840cfadb4be37b0a2f2d3a554"
+    },
+    {
+      "file": "src/features/workspace/dashboard.tsx",
+      "sha256": "d39c535d8baef97581c90251d0611f443b0e086702b699a3b1f0f459a37ef6d3"
+    },
+    {
+      "file": "src/features/workspace/secondary.tsx",
+      "sha256": "d086924f06f19e9bc73c6e02995ed138d872ae3d787900393678f47d0e32f317"
+    },
+    {
+      "file": "src/features/workspace/view.tsx",
+      "sha256": "42c0717222f54e16f099778758f0a58c6935e49fa79f0902c400c6c9995addc5"
+    },
+    {
+      "file": "src/hooks/use-now.ts",
+      "sha256": "364cd881f42f12f5943b00ff0d95323111e79150e5b2656055bcacb167d07aef"
+    },
+    {
+      "file": "src/hooks/use-resource.ts",
+      "sha256": "e35b02dd8f2c01bbaa7b55b89b5cf6313eedeab527466a875d679ce086f1006a"
+    },
+    {
+      "file": "src/lib/audit.ts",
+      "sha256": "f8371360641081f63a8a72f73d457caf1a60f49a4375b650106d4bc885a39f09"
+    },
+    {
+      "file": "src/lib/crypto.ts",
+      "sha256": "86b2c2a5a5b51bba95751b42616c7a943f91d21da4084ddf8a3f4ff9905e6496"
+    },
+    {
+      "file": "src/lib/db.ts",
+      "sha256": "1b6d935bc73ae2a7d45da63250cabbdc4cc622f2fa70b0f0829a9f5e4c047205"
+    },
+    {
+      "file": "src/lib/errors.ts",
+      "sha256": "bc0704d35826140db8b03aa3ea2e794c7feda6aae428624f70490c8f2470c257"
+    },
+    {
+      "file": "src/schemas/index.ts",
+      "sha256": "17ec683b9e91ef072bf5dabc8874ddc1f7462de47755795a98753d698c1f8d0e"
+    },
+    {
+      "file": "src/services/api.ts",
+      "sha256": "5030347e7cba3c04c2f69bb572c9d5da1c247893d8ffeb93b53617e042da2d0a"
+    },
+    {
+      "file": "src/tests/integration/auth-security.test.ts",
+      "sha256": "fa8547301f478f675e5bec20df081b07cda155d642cd36d7188837a2e8554e4f"
+    },
+    {
+      "file": "src/tests/integration/editorial.test.ts",
+      "sha256": "ae2af0ab9cdc8fc73e2b49456ca3359aa0682913a199429a7ddfc4f6e207e506"
+    },
+    {
+      "file": "src/tests/unit/auth-schemas.test.ts",
+      "sha256": "0ed6fbb5761841580e3374767c4f8bd4f7ca429bc8f26b15d1b63e690cfe578f"
+    },
+    {
+      "file": "src/tests/unit/workflow.test.ts",
+      "sha256": "5110acd406c32487e8817509ff982a898200d939ffcd42a34236d883b993d3e8"
+    },
+    {
+      "file": "src/types/domain.ts",
+      "sha256": "e6ebed316b81bd06caa4e68f9e2b5e2f376c6307186635ec0e753002771cfd7d"
+    }
+  ]
+}

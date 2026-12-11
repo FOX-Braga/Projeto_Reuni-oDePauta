@@ -1,0 +1,15 @@
+exit_code=0
+
+> newsroom-360@0.1.0 test:integration
+> vitest run src/tests/integration
+
+
+ RUN  v4.1.12 C:/Users/notel/Documents/GitHub/Projeto_ReuniãoDePauta
+
+
+ Test Files  5 passed (5)
+      Tests  50 passed (50)
+   Start at  17:32:28
+   Duration  8.59s (transform 362ms, setup 0ms, import 1.60s, tests 5.61s, environment 1ms)
+
+

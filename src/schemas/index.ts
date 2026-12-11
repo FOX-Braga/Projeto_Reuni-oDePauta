@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { roles, priorities, statuses } from "@/types/domain";
+import { assignmentDetailsSchema, assignmentDateIssues } from "@/features/assignments/fields";
 const short = z.string().trim().min(1).max(200);
 const date = z.string().datetime({ offset: true });
 export const credentialsSchema = z.object({
@@ -16,7 +17,22 @@ export const userSchema = credentialsSchema.extend({
   desk: short,
 });
 export const setupSchema = userSchema.omit({ role: true });
-export const assignmentSchema = z.object({
+export const passwordChangeSchema = z
+  .object({
+    current_password: z.string().min(1).max(128),
+    new_password: userSchema.shape.password,
+    confirm_password: z.string().min(1).max(128),
+  })
+  .strict()
+  .refine((input) => input.new_password === input.confirm_password, {
+    message: "A confirmação não corresponde à nova senha.",
+    path: ["confirm_password"],
+  })
+  .refine((input) => input.new_password !== input.current_password, {
+    message: "Escolha uma senha diferente da atual.",
+    path: ["new_password"],
+  });
+export const assignmentFieldsSchema = assignmentDetailsSchema.extend({
   title: z.string().trim().min(5).max(200),
   briefing: z.string().trim().min(10).max(10000),
   desk: short,
@@ -26,8 +42,18 @@ export const assignmentSchema = z.object({
   deadline: date,
   location: z.string().trim().max(300).default(""),
   tags: z.string().trim().max(500).default(""),
+  producer_id: z.uuid().nullable().default(null),
+  reporter_ids: z
+    .array(z.uuid())
+    .max(20)
+    .refine((ids) => new Set(ids).size === ids.length, "Não repita repórteres.")
+    .default([]),
 });
-export const assignmentUpdateSchema = assignmentSchema.extend({
+export const assignmentSchema = assignmentFieldsSchema.superRefine((input, ctx) => {
+  for (const issue of assignmentDateIssues(input))
+    ctx.addIssue({ code: "custom", path: [issue.path], message: issue.message });
+});
+export const assignmentUpdateSchema = assignmentFieldsSchema.extend({
   version: z.number().int().positive(),
   status: z.enum(statuses),
   reason: z.string().trim().max(2000).default(""),

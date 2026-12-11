@@ -16,6 +16,7 @@
     "test:integration": "vitest run src/tests/integration",
     "test:e2e": "playwright test",
     "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed:demo": "tsx scripts/seed-demo.ts",
     "user:create": "tsx scripts/create-user.ts",
     "worker": "tsx scripts/worker.ts"
   },

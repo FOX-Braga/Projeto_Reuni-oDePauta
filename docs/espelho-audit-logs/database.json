@@ -1,0 +1,153 @@
+{
+  "tables": [
+    {
+      "name": "assignment_notes",
+      "sql": "CREATE TABLE assignment_notes (id TEXT PRIMARY KEY, assignment_id TEXT NOT NULL REFERENCES assignments(id), body TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES users(id), created_at TEXT NOT NULL)"
+    },
+    {
+      "name": "assignment_reporters",
+      "sql": "CREATE TABLE assignment_reporters (\n  assignment_id TEXT NOT NULL REFERENCES assignments(id),\n  user_id TEXT NOT NULL REFERENCES users(id),\n  PRIMARY KEY(assignment_id,user_id)\n)"
+    },
+    {
+      "name": "assignment_sources",
+      "sql": "CREATE TABLE assignment_sources (assignment_id TEXT NOT NULL REFERENCES assignments(id), source_id TEXT NOT NULL REFERENCES sources(id), PRIMARY KEY(assignment_id,source_id))"
+    },
+    {
+      "name": "assignments",
+      "sql": "CREATE TABLE \"assignments\" (\n  id TEXT PRIMARY KEY, title TEXT NOT NULL, briefing TEXT NOT NULL, desk TEXT NOT NULL,\n  priority TEXT NOT NULL CHECK(priority IN ('low','normal','high','urgent','breaking')),\n  assignee_id TEXT NOT NULL REFERENCES users(id), editor_id TEXT NOT NULL REFERENCES users(id),\n  deadline TEXT NOT NULL, location TEXT NOT NULL DEFAULT '', tags TEXT NOT NULL DEFAULT '',\n  status TEXT NOT NULL DEFAULT 'draft', version INTEGER NOT NULL DEFAULT 1,\n  created_by TEXT NOT NULL REFERENCES users(id), created_at TEXT NOT NULL, updated_at TEXT NOT NULL,\n  producer_id TEXT REFERENCES users(id),\n  details TEXT NOT NULL DEFAULT '{}' CHECK(json_valid(details))\n)"
+    },
+    {
+      "name": "audit_events",
+      "sql": "CREATE TABLE audit_events (id TEXT PRIMARY KEY, actor_id TEXT NOT NULL REFERENCES users(id), entity_id TEXT NOT NULL, action TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)"
+    },
+    {
+      "name": "idempotency",
+      "sql": "CREATE TABLE idempotency (key TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES users(id), fingerprint TEXT NOT NULL, response TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY(key,actor_id))"
+    },
+    {
+      "name": "login_attempts",
+      "sql": "CREATE TABLE login_attempts (key TEXT PRIMARY KEY, attempts INTEGER NOT NULL, expires_at INTEGER NOT NULL)"
+    },
+    {
+      "name": "notifications",
+      "sql": "CREATE TABLE notifications (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), title TEXT NOT NULL, href TEXT NOT NULL, read_at TEXT, created_at TEXT NOT NULL)"
+    },
+    {
+      "name": "publications",
+      "sql": "CREATE TABLE publications (id TEXT PRIMARY KEY, story_id TEXT NOT NULL REFERENCES stories(id), version INTEGER NOT NULL, snapshot TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES users(id), active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, UNIQUE(story_id,version))"
+    },
+    {
+      "name": "schema_migrations",
+      "sql": "CREATE TABLE schema_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)"
+    },
+    {
+      "name": "sessions",
+      "sql": "CREATE TABLE sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), expires_at INTEGER NOT NULL, created_at TEXT NOT NULL, id TEXT)"
+    },
+    {
+      "name": "sources",
+      "sql": "CREATE TABLE sources (id TEXT PRIMARY KEY, encrypted_data TEXT NOT NULL, owner_id TEXT NOT NULL REFERENCES users(id), confidentiality TEXT NOT NULL CHECK(confidentiality IN ('internal','confidential')), created_at TEXT NOT NULL)"
+    },
+    {
+      "name": "stories",
+      "sql": "CREATE TABLE stories (id TEXT PRIMARY KEY, assignment_id TEXT REFERENCES assignments(id), title TEXT NOT NULL, subtitle TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', slug TEXT NOT NULL UNIQUE, desk TEXT NOT NULL, tags TEXT NOT NULL DEFAULT '', seo_description TEXT NOT NULL DEFAULT '', author_id TEXT NOT NULL REFERENCES users(id), status TEXT NOT NULL DEFAULT 'draft', version INTEGER NOT NULL DEFAULT 1, approved_version INTEGER, scheduled_at TEXT, published_at TEXT, embargo TEXT, sensitive INTEGER NOT NULL DEFAULT 0 CHECK(sensitive IN (0,1)), created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"
+    },
+    {
+      "name": "story_versions",
+      "sql": "CREATE TABLE story_versions (id TEXT PRIMARY KEY, story_id TEXT NOT NULL REFERENCES stories(id), version INTEGER NOT NULL, snapshot TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES users(id), reason TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(story_id,version))"
+    },
+    {
+      "name": "tasks",
+      "sql": "CREATE TABLE tasks (id TEXT PRIMARY KEY, title TEXT NOT NULL, assignee_id TEXT NOT NULL REFERENCES users(id), assignment_id TEXT REFERENCES assignments(id), deadline TEXT NOT NULL, priority TEXT NOT NULL, completed INTEGER NOT NULL DEFAULT 0 CHECK(completed IN (0,1)), created_by TEXT NOT NULL REFERENCES users(id))"
+    },
+    {
+      "name": "users",
+      "sql": "CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('reporter','producer','editor','chief','media','social','legal','freelancer','admin','executive')), desk TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)), created_at TEXT NOT NULL)"
+    }
+  ],
+  "counts": {
+    "assignment_notes": 13,
+    "assignment_reporters": 10,
+    "assignment_sources": 0,
+    "assignments": 13,
+    "audit_events": 129,
+    "idempotency": 2,
+    "login_attempts": 1,
+    "notifications": 78,
+    "publications": 2,
+    "schema_migrations": 3,
+    "sessions": 2,
+    "sources": 5,
+    "stories": 12,
+    "story_versions": 50,
+    "tasks": 13,
+    "users": 12
+  },
+  "roles": [
+    {
+      "role": "admin",
+      "active": 1,
+      "n": 2
+    },
+    {
+      "role": "chief",
+      "active": 1,
+      "n": 2
+    },
+    {
+      "role": "editor",
+      "active": 1,
+      "n": 1
+    },
+    {
+      "role": "executive",
+      "active": 1,
+      "n": 1
+    },
+    {
+      "role": "freelancer",
+      "active": 1,
+      "n": 1
+    },
+    {
+      "role": "legal",
+      "active": 1,
+      "n": 1
+    },
+    {
+      "role": "media",
+      "active": 1,
+      "n": 1
+    },
+    {
+      "role": "producer",
+      "active": 1,
+      "n": 1
+    },
+    {
+      "role": "reporter",
+      "active": 1,
+      "n": 1
+    },
+    {
+      "role": "social",
+      "active": 1,
+      "n": 1
+    }
+  ],
+  "migrations": [
+    {
+      "name": "001_initial.sql"
+    },
+    {
+      "name": "002_session_management.sql"
+    },
+    {
+      "name": "003_assignment_details.sql"
+    }
+  ],
+  "integrity": {
+    "integrity_check": "ok"
+  },
+  "foreignKeys": []
+}

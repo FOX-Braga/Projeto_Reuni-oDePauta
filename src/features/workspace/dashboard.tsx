@@ -18,6 +18,7 @@ import { useResource } from "@/hooks/use-resource";
 import { PageTitle, Button, State, EmptyState, Badge, formatDate } from "@/components/ui";
 import { AssignmentForm, AssignmentTable } from "@/features/assignments/views";
 import { canCreateAssignment } from "@/features/workflow/rules";
+import { EditorialAccessNotice } from "@/features/auth/editorial-access";
 import type { Assignment, Story, Notification } from "@/types/domain";
 export function Dashboard() {
   const now = useNow();
@@ -86,6 +87,7 @@ export function Dashboard() {
           )
         }
       />
+      <EditorialAccessNotice />
       {user.role === "admin" ? (
         <div className="welcome-banner">
           <div className="welcome-icon">

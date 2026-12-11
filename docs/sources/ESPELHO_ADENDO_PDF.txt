@@ -1,0 +1,1045 @@
+=== PAGE 1 ===
+NEWSROOM 360 | ADENDO - ESPELHO DO JORNAL
+NEWSROOM 360 | Especificação complementar • Página
+1
+NEWSROOM 360
+ADENDO DE ESPECIFICAÇÃO
+Espelho do Jornal
+Rundown editorial, modo estúdio, tempo de programa e integração com pautas, matérias, mídia
+e teleprompter
+Campo
+Definição
+Tipo de documento
+Adendo PRD + Especificação Funcional + Arquitetura + QA
+Escopo
+Nova aba “Espelho do Jornal” sobre a base existente do
+Newsroom 360
+Compatibilidade
+Complementa a Especificação Completa v1.0 e a Auditoria/Plano
+de Evolução; não substitui os documentos anteriores
+Objetivo
+Orientar um agente de programação a implementar o módulo
+sem redesenhar ou duplicar a aplicação
+Prioridade
+SHOULD/P1 para operação broadcast; pode ser ativada por
+feature flag
+Regra de continuidade -
+A IA deve considerar como já definidos os módulos, arquitetura, RBAC, auditoria, pautas, matérias,
+agenda, aprovações, mídia, transcrição e teleprompter dos documentos anteriores. Este adendo adiciona a aba Espelho do
+Jornal e detalha somente as integrações necessárias.
+
+=== PAGE 2 ===
+NEWSROOM 360 | ADENDO - ESPELHO DO JORNAL
+NEWSROOM 360 | Especificação complementar • Página
+2
+1. Base documental e objetivo do adendo
+Este documento foi produzido para ser enviado ao mesmo agente de programação que recebeu os documentos anteriores do
+Newsroom 360. Ele deve ser lido como continuação direta da especificação existente, sem iniciar uma arquitetura paralela.
+
+Especificação Completa de Produto, UX e Arquitetura - define ciclo pauta → apuração → matéria → revisão → aprovação →
+publicação, RBAC, realtime, testes e arquitetura front/back.
+
+Auditoria Funcional e Plano de Evolução - já introduz Teleprompter e o domínio interno Rundown/Espelho com programas, blocos,
+itens, duração, status e integração de mídia.
+
+Prompts de evolução já enviados - determinam que a IA audite o repositório, preserve a UI existente, implemente por fases e
+execute testes antes de avançar.
+
+Este adendo - transforma o conceito de Rundown em uma aba explícita e completa chamada “Espelho do Jornal” no produto.
+Decisão de produto -
+O nome visível para o usuário deve ser “Espelho do Jornal”. Internamente o domínio pode continuar se
+chamando rundown para preservar o modelo técnico proposto anteriormente.
+1.1 O que este adendo não autoriza
+
+Refazer sidebar, header, dashboard ou Design System apenas para acomodar o novo módulo.
+
+Criar cópia separada de pauta, matéria, mídia ou teleprompter dentro do espelho.
+
+Manter a ordem apenas no navegador sem persistência e controle de concorrência.
+
+Usar “Administrador” como atalho para autoridade editorial; capabilities continuam obrigatórias.
+
+Alterar uma StoryVersion aprovada por meio do espelho; o espelho referencia versão/ID e cria roteiro próprio quando necessário.
+2. Inserção da aba na aplicação existente
+Adicionar o item “Espelho do Jornal” na navegação principal já existente, visualmente alinhado aos itens Pautas, Matérias,
+Agenda e Aprovações. O item deve respeitar o mesmo padrão de ícone, espaçamento, estado ativo e responsividade do App
+Shell atual.
+Aspecto
+Especificação
+Label da UI
+Espelho do Jornal
+Rota principal
+/espelho
+Domínio interno
+rundown
+Alias técnico opcional
+/rundown pode redirecionar para /espelho para compatibilidade
+Capability de leitura
+rundown.view
+Capability de edição
+rundown.edit
+Feature flag
+broadcast.rundown.enabled
+Posição sugerida
+Após Agenda e antes de Teleprompter/Mídia, conforme menu real
+encontrado
+
+=== PAGE 3 ===
+NEWSROOM 360 | ADENDO - ESPELHO DO JORNAL
+NEWSROOM 360 | Especificação complementar • Página
+3
+Aspecto
+Especificação
+Mobile
+Acesso disponível; edição usa visualização adaptada e não força
+tabela desktop comprimida
+2.1 Subvisões da aba
+
+Hoje - espelhos da data atual e acesso rápido ao que está em preparação/no ar.
+
+Edições - histórico e futuras edições por data/programa.
+
+Modelos - templates de jornal, blocos e itens padrão, restrito a perfis autorizados.
+
+Modo Estúdio - execução operacional do espelho selecionado, com relógio, item atual, próximo item e over/under.
+
+Histórico - versões/snapshots e atividade auditável do espelho.
+3. Conceito operacional do Espelho do Jornal
+O Espelho do Jornal representa a ordem editorial de uma edição de rádio, vídeo, TV, streaming ou jornal ao vivo. Ele não
+substitui Pautas nem Matérias. Seu papel é organizar o que vai ao ar, em qual ordem, com que duração, quem executa e quais
+ativos/roteiros serão usados.
+Objeto
+Papel no sistema
+Pauta
+Define cobertura, escopo, responsáveis, prazo e apuração.
+Matéria
+Conteúdo editorial versionado e aprovado.
+Mídia
+VT, áudio, imagem, cartela, clip e derivados.
+Transcrição
+Material de apoio e fonte para citações/roteiros revisados.
+Teleprompter
+Apresenta um script/snapshot estável para leitura.
+Espelho do Jornal
+Orquestra programa, blocos, ordem, duração, responsáveis, mídia,
+scripts e execução no ar.
+Fonte única de verdade -
+Um item do espelho deve referenciar storyId, assignmentId, mediaId ou scriptId. Não duplicar
+conteúdo de origem sem criar snapshot/version apropriado.
+4. Estrutura funcional: Edição → Blocos → Itens
+4.1 Edição / Programa
+Campo
+Regra / uso
+id
+UUID/ID estável.
+workspaceId
+Vínculo obrigatório ao workspace/redação.
+title
+Ex.: “96 News - Edição da Manhã”.
+date
+Data editorial.
+startAt
+Horário planejado de início, com timezone explícito.
+
+=== PAGE 4 ===
+NEWSROOM 360 | ADENDO - ESPELHO DO JORNAL
+NEWSROOM 360 | Especificação complementar • Página
+4
+Campo
+Regra / uso
+targetDuration
+Duração alvo total.
+presenters
+Apresentadores/âncoras.
+producer/editor
+Responsável operacional/editorial.
+status
+DRAFT, READY, ON_AIR, FINISHED, CANCELLED, ARCHIVED.
+version
+Controle de concorrência.
+templateId
+Opcional; origem do modelo usado.
+notes
+Observações gerais que não substituem roteiro.
+createdBy/updatedBy
+Auditoria mínima.
+4.2 Bloco
+Campo
+Regra / uso
+title
+A, B, C ou nome editorial.
+position
+Chave de ordenação estável, não apenas índice efêmero.
+targetDuration
+Duração planejada do bloco.
+kind
+CONTENT, BREAK, OPENING, CLOSING ou configurável.
+color/token
+Opcional e sem depender somente de cor para status.
+notes
+Orientações do bloco.
+startCue/endCue
+Opcional para operação técnica.
+version
+Atualização concorrente protegida.
+4.3 Item do espelho
+Grupo
+Campos principais
+Identificação
+title, type, position, status, priority
+Vínculo editorial
+assignmentId, storyId, storyVersionId
+Mídia
+mediaId/mediaVariantId, cartela/clip/áudio
+Roteiro
+teleprompterScriptId/scriptVersionId ou texto curto próprio
+Responsáveis
+presenterId, reporterId, producerId, operatorId
+Tempo
+targetDuration, estimatedDuration, actualDuration, startedAt, endedAt
+Operação
+cue, technicalNotes, editorialNotes, source/location quando ao vivo
+Controle
+version, lockedBy opcional, createdBy, updatedBy
+5. Tipos de item e semântica editorial
+Tipo
+Uso típico
+Integrações
+ABERTURA
+Abertura, escalada, manchetes.
+Teleprompter, áudio/trilha.
+CABEÇA
+Texto do âncora que introduz conteúdo.
+Teleprompter + Story.
+NOTA_SECA
+Texto lido sem imagem/VT.
+Story/Script.
+NOTA_COBERTA
+Texto lido com imagens/apoio.
+Story + Media.
+VT
+Reportagem/peça gravada.
+MediaAsset + Story.
+SONORA
+Trecho de entrevista/declaração.
+Media/TranscriptSegment.
+ENTREVISTA
+Entrevista estúdio/remota.
+Pauta, Source, agenda.
+AO_VIVO
+Entrada de repórter/correspondente.
+Pauta, local, contato, script.
+SERVIÇO
+Tempo, trânsito, agenda, utilidade.
+Story ou bloco específico.
+ESPORTE
+Quadro/editoria esportiva.
+Story/Pauta.
+
+=== PAGE 5 ===
+NEWSROOM 360 | ADENDO - ESPELHO DO JORNAL
+NEWSROOM 360 | Especificação complementar • Página
+5
+Tipo
+Uso típico
+Integrações
+BREAK
+Intervalo comercial/institucional.
+Duração e cue; não é matéria.
+CHAMADA
+Chamada de próximo bloco/conteúdo.
+Script/Media.
+ENCERRAMENTO
+Fechamento/créditos.
+Teleprompter/trilha.
+OUTRO
+Item customizado permitido pela configuração.
+Conforme capabilities/política.
+Configurabilidade -
+Os tipos podem ser estendidos na administração, mas os tipos-base devem possuir semântica suficiente
+para tempo, roteiro, mídia e métricas.
+6. UX detalhada da tela /espelho/[id]
+6.1 Cabeçalho persistente
+
+Nome da edição, data, horário, status, responsável e indicador de salvamento/realtime.
+
+Tempo alvo total, tempo atual acumulado e diferença over/under em hh:mm:ss.
+
+Ações: Pronto para ar, Abrir modo estúdio, Duplicar edição, Exportar/Imprimir, Histórico, Menu de ações.
+
+Indicador de conexão; ações críticas não devem fingir sucesso offline.
+6.2 Linha de item
+
+Drag handle acessível também por teclado.
+
+Número/ordem, status, tipo, título, responsável, duração prevista, duração realizada e ações.
+
+Badges de mídia/script/pauta/matéria vinculados sem poluir a leitura.
+
+Expansão inline ou drawer para notas técnicas/editoriais, links e assets.
+
+Ações rápidas permitidas: editar, duplicar, marcar pronto, abrir script, abrir mídia, remover do espelho, mover para bloco.
+6.3 Inserção rápida
+
+Adicionar item vazio.
+
+Buscar e adicionar Pauta/Matéria existente.
+
+Adicionar mídia da biblioteca.
+
+Adicionar script/teleprompter.
+
+Criar “Breaking/Última hora” durante a edição, com destaque e decisão explícita de reordenar o restante.
+
+=== PAGE 6 ===
+NEWSROOM 360 | ADENDO - ESPELHO DO JORNAL
+NEWSROOM 360 | Especificação complementar • Página
+6
+
+Duplicar item ou trazer item de edição anterior.
+7. Motor de tempo e cálculo editorial
+O tempo é uma função central do espelho. A implementação deve usar duração em milissegundos/segundos no domínio e
+apenas formatar para mm:ss ou hh:mm:ss na UI. Evitar cálculos com strings.
+Métrica
+Definição
+targetDuration
+Duração alvo definida editorialmente.
+estimatedDuration
+Estimativa derivada de script/WPM, mídia ou configuração.
+actualDuration
+Tempo realizado entre startedAt e endedAt, com override autorizado
+e auditado.
+blockPlanned
+Soma de targetDuration dos itens ativos do bloco.
+programPlanned
+Soma dos blocos/itens considerados no ar.
+elapsed
+Tempo decorrido da sessão/edição em modo estúdio.
+overUnder
+actual/estimated acumulado - target acumulado.
+remaining
+targetDuration total - tempo acumulado, respeitando itens
+pulados/removidos.
+7.1 Regras de tempo
+
+Item PULADO não soma duração realizada e deve ter política explícita sobre duração planejada restante.
+
+Item CONCLUÍDO congela actualDuration; ajuste manual posterior exige motivo/capability.
+
+Mídia com duration conhecida pode preencher estimatedDuration, sem sobrescrever targetDuration escolhido pelo editor.
+
+Script pode estimar leitura por WPM configurável, apenas como ajuda.
+
+Over/under deve recalcular de forma determinística no servidor ou função de domínio compartilhada e testada.
+
+Timezone afeta horário de edição, não duração.
+8. Workflow e modo de execução
+Status da edição
+Transições principais
+Guardas
+DRAFT
+READY, CANCELLED
+Pode editar/reordenar.
+READY
+DRAFT, ON_AIR
+Checklist mínimo; permissões; scripts/mídias
+críticas disponíveis.
+ON_AIR
+FINISHED
+Modo estúdio; mudanças sensíveis devem ser
+confirmadas.
+FINISHED
+ARCHIVED, reabrir com permissão
+Histórico e métricas finalizados.
+CANCELLED
+ARCHIVED ou reabrir
+Motivo obrigatório.
+ARCHIVED
+Leitura
+Sem alterações normais.
+8.1 Status do item
+
+PREPARACAO
+
+PRONTO
+
+PROXIMO
+
+NO_AR
+
+CONCLUIDO
+
+PULADO
+
+CANCELADO
+8.2 Modo Estúdio
+
+Tela densa e estável, com relógio local, relógio da edição, item NO_AR e PRÓXIMO em destaque.
+
+Botões grandes: No ar, Concluir, Pular, Voltar, Abrir teleprompter, Abrir mídia.
+
+Reordenação durante ON_AIR somente com capability e confirmação; todos os clientes recebem evento realtime.
+
+=== PAGE 7 ===
+NEWSROOM 360 | ADENDO - ESPELHO DO JORNAL
+NEWSROOM 360 | Especificação complementar • Página
+7
+
+Alteração de Story/Script de origem não troca silenciosamente o texto em uso: a UI mostra “nova versão disponível” e exige adoção
+explícita.
+
+Atalhos de teclado documentados e navegáveis sem mouse.
+9. Integrações obrigatórias com módulos já especificados
+Módulo
+Integração com Espelho do Jornal
+Pautas
+Adicionar cobertura ao espelho; abrir workspace; exibir
+dependências/risco sem copiar briefing inteiro.
+Matérias
+Selecionar versão aprovada ou versão autorizada; bloquear uso
+indevido conforme workflow.
+Aprovações
+Sinalizar item com conteúdo pendente; READY pode ser bloqueado
+por política.
+Agenda
+Criar/relacionar edição e eventos; edição aparece no dia/semana
+correspondente.
+Mídia
+Vincular VT/áudio/cartela; validar rightsStatus e existência do asset.
+Transcrição
+Selecionar TranscriptSegment revisado como sonora/citação;
+preservar timestamps/sourceMediaId.
+Teleprompter
+Gerar/associar TeleprompterScript; abrir modo apresentar no item
+correto.
+Notificações
+Mudança de ordem, item pronto, breaking inserido, edição ON_AIR,
+conflito/reconexão.
+Auditoria
+Registrar eventos críticos por entidade e versão.
+Busca
+Encontrar edições, itens e referências conforme permissão.
+Integração com teleprompter -
+TeleprompterSession deve referenciar versão imutável do script; o espelho apenas
+seleciona/aciona essa versão. Alterações remotas não mudam o que está sendo lido sem consentimento.
+10. Modelos, duplicação e versionamento do espelho
+10.1 Templates
+
+Criar modelo de edição com blocos padrão, duração alvo e itens recorrentes.
+
+Ex.: Abertura → Manchetes → Bloco A → Break → Bloco B → Serviço → Encerramento.
+
+Template não deve armazenar referências acidentais a conteúdo específico salvo quando explicitamente “item fixo”.
+
+Aplicar template cria nova edição independente e auditável.
+10.2 Duplicar edição anterior
+
+Ação “Duplicar edição” permite copiar estrutura e, opcionalmente, itens selecionados.
+
+Por padrão, não reutilizar media/story/script expirado ou com rightsStatus inválido sem alerta.
+
+Resetar status operacionais, actualDuration, startedAt/endedAt e sessão de estúdio.
+
+Registrar sourceRundownId para rastreabilidade.
+10.3 Snapshot e histórico
+
+Checkpoint ao marcar READY e ao iniciar ON_AIR.
+
+Alterações durante ON_AIR geram Activity/AuditEvent e podem criar RundownVersion se a arquitetura usar snapshots.
+
+Exportação/ impressão oficial deve indicar versão/snapshot e timestamp.
+
+Restaurar versão não apaga histórico; cria nova versão corrente.
+11. Arquitetura técnica
+11.1 Front-end
+
+Reutilizar Next.js + React + TypeScript se esta continuar sendo a stack encontrada no projeto.
+
+=== PAGE 8 ===
+NEWSROOM 360 | ADENDO - ESPELHO DO JORNAL
+NEWSROOM 360 | Especificação complementar • Página
+8
+
+Módulo sugerido: src/features/rundown ou diretório equivalente existente.
+
+Server state: cliente de dados existente; TanStack Query apenas se já adotado ou aprovado na arquitetura.
+
+Form/validation: React Hook Form + Zod/equivalentes existentes.
+
+Drag-and-drop: reutilizar biblioteca existente; se ausente, @dnd-kit é recomendação por acessibilidade/composição, após avaliar
+bundle e compatibilidade.
+
+Realtime: reutilizar src/shared/realtime; WebSocket/SSE conforme infraestrutura já implementada.
+
+Não manter a ordem como “verdade” apenas em Zustand/Context/localStorage.
+11.2 Backend/domínio
+
+Regras de status, capacidade, reordenação, tempo e versão devem viver no domínio/backend, não somente no componente React.
+
+Reordenação concorrente deve usar version/transaction e position key estável.
+
+Operações críticas usam idempotency key/eventId quando aplicável.
+
+Eventos de domínio alimentam auditoria, notificações, realtime e métricas.
+
+Não adicionar microserviço separado apenas para o espelho se o backend atual suporta módulo de domínio coeso.
+11.3 Estrutura sugerida
+src/features/rundown/
+api/
+components/
+domain/
+hooks/
+schemas/
+screens/
+tests/
+src/shared/realtime/
+src/shared/auth/
+src/shared/ui/
+workers/  # somente se jobs assíncronos forem realmente necessários
+12. Modelo de dados incremental
+Regra -
+Antes de criar qualquer tabela, a IA deve inspecionar o schema real e reutilizar entidades existentes. Os nomes
+abaixo são conceituais.
+Entidade
+Campos essenciais
+Observações
+Rundown
+id, workspaceId, date, title, startAt, targetDuration,
+status, version, templateId
+Edição/programa.
+RundownBlock
+id, rundownId, title, kind, positionKey,
+targetDuration, version
+Blocos ordenados.
+RundownItem
+id, blockId, type, title, status, positionKey,
+targetDuration, actualDuration, version
+Item operacional.
+RundownLink
+itemId + entityType/entityId/versionId ou campos FK
+equivalentes
+Vínculos com Story/Assignment/Media/Script sem
+duplicação.
+RundownTemplate
+workspaceId, title, structureJson/version ou modelo
+normalizado
+Template controlado.
+RundownVersion
+rundownId, version, snapshot/minimal diff,
+createdBy, reason
+Opcional; recomendado para snapshots
+READY/ON_AIR.
+StudioSession
+rundownVersionId, operatorId, startedAt, endedAt,
+state
+Sessão de execução, se não for incorporada em
+Rundown.
+AuditEvent
+entityType/id, action, actorId, at, reason,
+metadataMin
+Imutável; sem conteúdo sensível integral.
+12.1 Índices e constraints
+
+Index por workspaceId/date/status para listagem diária.
+
+Unique/constraint suficiente para positionKey por bloco ou estratégia que evite colisão.
+
+FKs para workspace, usuário e entidades vinculadas quando cabível.
+
+Check targetDuration >= 0 e actualDuration >= 0.
+
+ON_AIR/FINISHED deve ter consistência temporal validada no domínio.
+
+=== PAGE 9 ===
+NEWSROOM 360 | ADENDO - ESPELHO DO JORNAL
+NEWSROOM 360 | Especificação complementar • Página
+9
+
+Soft archive/cancel em vez de hard delete pelo fluxo comum.
+13. Contratos de API propostos
+Adaptar os endpoints ao padrão real do projeto. A lista abaixo expressa capacidades, não uma ordem para criar APIs duplicadas.
+Método/rota conceitual
+Função
+GET /v1/rundowns?date=&status=
+Listar edições autorizadas.
+POST /v1/rundowns
+Criar edição.
+GET /v1/rundowns/{id}
+Detalhe, blocos, itens e capabilities.
+PATCH /v1/rundowns/{id}
+Editar metadados com version/ETag.
+POST /v1/rundowns/{id}/ready
+Congelar/checkpoint e marcar pronto.
+POST /v1/rundowns/{id}/start
+Iniciar modo ON_AIR/session.
+POST /v1/rundowns/{id}/finish
+Finalizar edição.
+POST /v1/rundowns/{id}/duplicate
+Duplicar com opções.
+POST /v1/rundowns/{id}/blocks
+Criar bloco.
+PATCH /v1/rundown-blocks/{id}
+Editar/reordenar bloco.
+POST /v1/rundown-blocks/{id}/items
+Criar/adicionar item.
+PATCH /v1/rundown-items/{id}
+Editar item.
+POST /v1/rundown-items/{id}/move
+Mover item com targetBlock/position/version.
+POST /v1/rundown-items/{id}/status
+Transição operacional.
+POST /v1/rundown-items/{id}/start|complete|skip
+Ações de estúdio idempotentes.
+GET /v1/rundowns/{id}/versions
+Histórico/snapshots.
+GET /v1/rundowns/{id}/export
+PDF/print/CSV conforme capability.
+GET /v1/events ou canal existente
+Realtime de rundown.*.
+13.1 Erros e concorrência
+
+409 RUN_DOWN_VERSION_CONFLICT quando base estiver desatualizada.
+
+403 CAPABILITY_REQUIRED para ação não autorizada.
+
+422 INVALID_TRANSITION para status inválido.
+
+409 POSITION_CONFLICT se a estratégia de ordem não puder reconciliar.
+
+422 UNAVAILABLE_DEPENDENCY se item READY depender de mídia/script indisponível e a política bloquear.
+
+Idempotency-Key em start/complete/move crítico quando houver risco de retry/duplo clique.
+14. Realtime e multiusuário
+Evento
+Efeito esperado
+rundown.created
+Atualiza lista/agenda.
+rundown.updated
+Atualiza cabeçalho/metadados.
+rundown.block_created
+Insere bloco sem refresh.
+rundown.item_created
+Insere item na posição confirmada pelo servidor.
+rundown.item_moved
+Todos os clientes refletem a mesma ordem/sequence.
+rundown.item_updated
+Atualiza duração/responsável/links.
+rundown.item_on_air
+Modo estúdio destaca item atual.
+rundown.item_completed
+Atualiza tempo realizado/over-under.
+rundown.item_skipped
+Atualiza tempo e próximo item.
+rundown.version_conflict
+Cliente apresenta conflito e não sobrescreve.
+rundown.session_started/ended
+Dashboard/notificações/analytics.
+
+Eventos devem possuir eventId único, entityId, version/sequence e timestamp.
+
+Reconexão deve usar last-event-id/sequence quando suportado e não duplicar estado.
+
+=== PAGE 10 ===
+NEWSROOM 360 | ADENDO - ESPELHO DO JORNAL
+NEWSROOM 360 | Especificação complementar • Página
+10
+
+Optimistic update é aceitável para reordenação apenas com rollback determinístico se servidor rejeitar.
+
+Item NO_AR e ações de tempo devem depender da confirmação do servidor/sessão, não apenas animação local.
+15. Papéis, capabilities e segurança
+Capability
+Exemplo de uso
+rundown.view
+Abrir espelho autorizado.
+rundown.create
+Criar edição.
+rundown.edit
+Editar metadados e itens.
+rundown.reorder
+Reordenar blocos/itens.
+rundown.ready
+Marcar pronto para ar.
+rundown.run
+Iniciar e operar modo estúdio.
+rundown.override-time
+Corrigir duração realizada com motivo.
+rundown.link-content
+Vincular Story/Pauta/Mídia/Script conforme escopo.
+rundown.export
+Imprimir/exportar.
+rundown.template.manage
+Gerenciar modelos.
+rundown.admin
+Configurações específicas; não implica publicação editorial.
+15.1 Perfis recomendados
+
+Produtor/editor: criar, editar, reordenar e preparar.
+
+Editor-chefe: visão global, READY/override conforme política.
+
+Apresentador: leitura e operação restrita do item/script, sem alterar editorialmente tudo.
+
+Operador/técnico: acesso a mídia/cues e status operacionais configurados.
+
+Repórter: visualizar itens atribuídos e anexar material conforme capability.
+
+Administrador técnico: configurar roles/feature flags; não ganha autoridade editorial automaticamente.
+16. Auditoria, notificações e métricas
+16.1 Eventos auditáveis mínimos
+
+Espelho criado/duplicado/cancelado/arquivado.
+
+Bloco/item adicionado, removido ou reordenado.
+
+Mudança de targetDuration, responsável, tipo, StoryVersion, MediaAsset ou ScriptVersion.
+
+READY, ON_AIR, FINISHED e reabertura.
+
+Item marcado NO_AR, CONCLUÍDO, PULADO e correção manual de actualDuration.
+
+Snapshot/version usada em teleprompter durante o item.
+
+Override de bloqueio editorial/técnico com motivo.
+16.2 Notificações úteis
+
+Você foi atribuído a um item.
+
+Ordem do jornal mudou de forma relevante.
+
+Item que depende de você está a N minutos de ir ao ar.
+
+Nova versão de matéria/script vinculada está disponível.
+
+Mídia necessária falhou/expirou/não possui direito confirmado.
+
+Breaking foi inserido e alterou o tempo/ordem.
+
+Edição foi marcada READY ou iniciou ON_AIR.
+16.3 Métricas operacionais
+
+Duração planejada vs realizada por bloco/item/tipo.
+
+Quantidade de reordenações após READY/ON_AIR.
+
+Itens pulados e motivos.
+
+Tempo de antecedência em que item ficou PRONTO.
+
+Over/under final do programa.
+
+Falhas de mídia/script e interrupções técnicas, sem virar ranking simplista de profissionais.
+
+=== PAGE 11 ===
+NEWSROOM 360 | ADENDO - ESPELHO DO JORNAL
+NEWSROOM 360 | Especificação complementar • Página
+11
+17. Resiliência, contingência, impressão e exportação
+
+Carregar espelho atual e snapshot READY/ON_AIR no cliente para tolerar queda breve de rede em modo leitura/estúdio.
+
+Operações críticas durante offline devem ser claramente marcadas como indisponíveis ou pendentes; não simular sucesso.
+
+Após reconexão, reconciliar sequence/version antes de permitir novas mudanças.
+
+Gerar impressão/PDF de contingência com edição, versão, data/hora de geração, blocos, itens, duração, responsáveis e
+observações necessárias.
+
+PDF de contingência não substitui auditoria; é snapshot operacional.
+
+Export CSV/JSON pode ser opcional para integrações; aplicar permissões e evitar conteúdo confidencial indevido.
+
+Plano manual de contingência deve permitir seguir o último snapshot conhecido se realtime/backend estiver indisponível, com
+reconciliação posterior.
+18. Responsividade e acessibilidade
+Faixa
+Comportamento do Espelho
+≥ 1440 px
+Tabela densa + inspector lateral + painel de tempo/estúdio.
+1024-1439 px
+Tabela principal; inspector em drawer; ações agrupadas.
+768-1023 px
+Itens em linhas compactas/cards expansíveis; blocos navegáveis.
+< 768 px
+Visão por bloco/item; reordenação simplificada ou modo mover
+acessível; evitar tabela espremida.
+
+WCAG 2.2 AA como meta coerente com o restante do produto.
+
+Drag-and-drop deve possuir alternativa por teclado/menu “Mover para...”.
+
+Status não depende somente de cor.
+
+Timers devem ter rótulo textual e não causar atualização que impeça leitor de tela; usar aria-live com parcimônia.
+
+Controles de modo estúdio com foco previsível, atalhos documentados e botões grandes.
+19. Plano de implementação passo a passo para a IA
+Obrigatório -
+A IA deve executar uma fase por vez, testar, corrigir e só então avançar. Não implementar todo o módulo em um
+único lote.
+Fase
+Objetivo
+Gate de saída
+Fase E0 - Auditoria do repositório
+Descobrir stack, rotas, entidades, realtime, auth e
+componentes atuais.
+Relatório + matriz de impacto; nenhum código
+funcional novo.
+Fase E1 - Navegação e feature flag
+Adicionar aba /espelho com guard/capability e
+empty/loading/error.
+UI integrada sem redesenhar App Shell.
+Fase E2 - Modelo e migrations
+Rundown, block, item e vínculos mínimos,
+reutilizando schema existente.
+Migrations sobem em banco limpo e dados
+existentes permanecem.
+Fase E3 - CRUD de edição/blocos/itens
+Criar, editar, listar e arquivar; validação e auditoria.
+API + UI + testes de integração.
+Fase E4 - Ordem e drag-and-drop
+Position key, move entre blocos, rollback de
+optimistic update.
+Concorrência e acessibilidade de mover passam.
+Fase E5 - Tempo
+target/estimated/actual, over-under e testes puros.
+Cálculos determinísticos com cobertura alta.
+Fase E6 - Integração editorial
+Pauta, StoryVersion, MediaAsset,
+TranscriptSegment, TeleprompterScript.
+Não duplica conteúdo; permissões mantidas.
+Fase E7 - Realtime
+Eventos, reconexão, sequence/eventId, atualização
+multiusuário.
+Dois clientes mantêm mesma ordem/estado.
+Fase E8 - Modo Estúdio
+ON_AIR, next/current, start/complete/skip, timer,
+teleprompter.
+Operação coerente e auditada.
+Fase E9 - Templates/duplicação/export
+Modelos, duplicar edição anterior, PDF/print de
+contingência.
+Snapshot exportado com versão correta.
+Fase E10 - Segurança/QA final
+RBAC, IDOR, regressão, responsive, a11y, load
+básico.
+Gate de produção do módulo.
+
+=== PAGE 12 ===
+NEWSROOM 360 | ADENDO - ESPELHO DO JORNAL
+NEWSROOM 360 | Especificação complementar • Página
+12
+20. Matriz de testes obrigatórios
+ID
+Teste
+Aceite
+ESP-UNIT-01
+Somar durações
+Soma correta com 0, itens pulados e blocos vazios.
+ESP-UNIT-02
+Over/under
+Sinal e valor corretos; sem erro de
+arredondamento.
+ESP-UNIT-03
+Transições
+Status inválido é bloqueado.
+ESP-UNIT-04
+Ordenação
+Position key ordena de forma estável.
+ESP-INT-01
+Criar edição
+Persiste programa + audit event.
+ESP-INT-02
+Adicionar Story
+Mantém referência à versão e permissão.
+ESP-INT-03
+Mover item
+Transaction/version evita perda de ordem.
+ESP-INT-04
+Concluir item
+Calcula actualDuration e publica evento.
+ESP-E2E-01
+Criar espelho completo
+Edição → blocos → itens → READY.
+ESP-E2E-02
+Dois usuários reordenam
+Conflito explícito ou reconciliação; nenhuma perda
+silenciosa.
+ESP-E2E-03
+Modo estúdio
+READY → ON_AIR → itens → FINISHED.
+ESP-E2E-04
+Teleprompter
+Abrir versão vinculada; mudança remota não troca
+snapshot silenciosamente.
+ESP-E2E-05
+Breaking
+Inserir item urgente e refletir para segundo cliente.
+ESP-E2E-06
+Perda de rede
+Último snapshot continua legível; reconexão não
+duplica ações.
+ESP-E2E-07
+Permissão
+Usuário sem rundown.edit recebe 403 em API
+direta.
+ESP-E2E-08
+Duplicar ontem
+Status/actualDuration resetados; estrutura
+preservada.
+ESP-E2E-09
+Exportar PDF
+Versão/timestamp e ordem iguais ao snapshot
+selecionado.
+ESP-A11Y-01
+Mover sem mouse
+Usuário move item por teclado/menu alternativo.
+ESP-SEC-01
+IDOR
+Usuário de outro workspace não acessa espelho.
+ESP-REG-01
+Regressão
+Pautas, matérias, agenda, aprovações e
+teleprompter continuam funcionando.
+20.1 Comandos de gate
+npm run lint
+npm run typecheck
+npm run test
+npm run test:integration
+npm run test:e2e
+npm run build
+# Adaptar aos scripts reais. Nunca criar script falso para “passar”.
+21. Critérios de aceite e Definition of Done
+
+A aba “Espelho do Jornal” aparece na navegação existente apenas para usuário autorizado.
+
+É possível criar uma edição, blocos e itens e recarregar a página sem perder dados.
+
+Reordenação persiste no servidor, é auditada e sincroniza em realtime.
+
+O sistema calcula duração planejada/realizada e over/under corretamente.
+
+Itens podem referenciar pauta, StoryVersion, mídia, transcrição/sonora e TeleprompterScript sem duplicação indevida.
+
+Modo Estúdio opera READY → ON_AIR → FINISHED e mantém item atual/próximo consistente em clientes autorizados.
+
+Alteração de versão de matéria/script não muda silenciosamente o conteúdo em uso.
+
+RBAC/capabilities são validados no backend; acesso direto não autorizado retorna 403.
+
+Existe histórico/auditoria suficiente para ações críticas.
+
+Loading/empty/error/offline foram tratados.
+
+Desktop/tablet/mobile foram revisados; mover item possui alternativa acessível ao drag-and-drop.
+
+Unit, integração, E2E, lint, typecheck e build passam sem regressões conhecidas.
+
+Documentação/migrations/contratos foram atualizados.
+
+=== PAGE 13 ===
+NEWSROOM 360 | ADENDO - ESPELHO DO JORNAL
+NEWSROOM 360 | Especificação complementar • Página
+13
+22. Prompt de execução para enviar à IA junto aos
+documentos anteriores
+Uso -
+Enviar este bloco ao agente que já recebeu a Especificação Completa e a Auditoria/Plano de Evolução. Ele deve tratar
+este adendo como requisito incremental.
+VOCÊ ESTÁ CONTINUANDO O NEWSROOM 360 JÁ EXISTENTE.
+Leia novamente os documentos anteriores do projeto e, em seguida, este ADENDO - ESPELHO DO JORNAL.
+OBJETIVO
+Adicionar à aplicação existente uma nova aba chamada “Espelho do Jornal”, sem recriar a aplicação e sem
+redesenhar o App Shell atual. O domínio técnico pode continuar chamado rundown, conforme o plano de evolução já
+fornecido.
+REGRAS NÃO NEGOCIÁVEIS
+1. Audite o repositório antes de modificar código.
+2. Reutilize arquitetura, banco, ORM, autenticação, UI, realtime e convenções já existentes.
+3. Não crie cópias de Pauta, Matéria, Mídia ou Teleprompter dentro do espelho; use IDs/versões e snapshots
+quando necessário.
+4. Backend é autoridade para permissionamento, workflow, reordenação e ações de estúdio.
+5. Toda reordenação multiusuário deve ser protegida por version/transaction e atualizada em realtime.
+6. Teleprompter em uso consome ScriptVersion/snapshot imutável; mudança remota só entra com ação explícita.
+7. Implemente UMA FASE por vez e execute os testes do adendo antes de avançar.
+ENTREGA DE NAVEGAÇÃO
+- Adicionar “Espelho do Jornal” na sidebar existente.
+- Rota principal: /espelho.
+- /rundown pode existir somente como alias/redirecionamento se fizer sentido com o código atual.
+- Proteger com capability rundown.view e feature flag broadcast.rundown.enabled.
+ENTREGA FUNCIONAL
+- Edições/programas por data.
+- Blocos A/B/C etc.
+- Itens ordenáveis: abertura, cabeça, nota seca, nota coberta, VT, sonora, entrevista, ao vivo, serviço,
+esporte, break, chamada, encerramento e outro configurável.
+- Duração alvo, estimada e realizada.
+- Over/under em tempo real.
+- Responsáveis, mídia, pauta/matéria e script vinculados.
+- Status de item: PREPARACAO, PRONTO, PROXIMO, NO_AR, CONCLUIDO, PULADO, CANCELADO.
+- Status de edição: DRAFT, READY, ON_AIR, FINISHED, CANCELLED, ARCHIVED.
+- Drag-and-drop com persistência e alternativa acessível por teclado/menu.
+- Templates e duplicação da edição anterior.
+- Modo Estúdio.
+- Realtime multiusuário.
+- Exportação/impressão de contingência com versão e timestamp.
+- Auditoria, notificações e permissões do documento.
+ORDEM DE EXECUÇÃO
+E0 Auditoria
+E1 Navegação/feature flag
+E2 Modelo/migrations
+E3 CRUD
+E4 Reordenação
+E5 Motor de tempo
+E6 Integrações editoriais
+E7 Realtime
+E8 Modo Estúdio
+E9 Templates/duplicação/export
+E10 Segurança e QA final
+APÓS CADA FASE
+- listar arquivos alterados;
+- listar migrations;
+- listar endpoints;
+- executar lint/typecheck/unit/integration/build e E2E relacionados;
+- corrigir falhas;
+
+=== PAGE 14 ===
+NEWSROOM 360 | ADENDO - ESPELHO DO JORNAL
+NEWSROOM 360 | Especificação complementar • Página
+14
+- executar regressão dos módulos afetados;
+- atualizar a matriz de requisitos/status;
+- somente então avançar.
+COMECE AGORA SOMENTE PELA FASE E0.
+Não implemente a aba ainda. Primeiro devolva uma auditoria do repositório explicando exatamente quais
+componentes, tabelas, rotas, APIs, guards, capabilities e infraestrutura realtime existentes serão reutilizados
+para implementar o Espelho do Jornal.
+23. Checklist final para o agente
+
+Li os documentos anteriores e este adendo antes de codificar.
+
+Não recriei sidebar/header/design system.
+
+Usei /espelho como experiência visível e preservei o domínio rundown quando útil.
+
+Reutilizei entidades e componentes reais do repositório.
+
+Não dupliquei conteúdo editorial de origem.
+
+Reordenação está persistida, versionada e sincronizada.
+
+Tempo/over-under possui testes unitários determinísticos.
+
+Modo Estúdio possui regras claras e auditáveis.
+
+Teleprompter usa versão/snapshot explícito.
+
+Usuário sem capability não consegue alterar nem via API direta.
+
+Export/print identifica versão e timestamp.
+
+Regressão dos módulos existentes passou.
+
+IMPLEMENTATION_STATUS/REQUIREMENTS_MATRIX foram atualizados.
+Resultado esperado -
+Ao final, o Newsroom 360 passa a possuir um Espelho do Jornal integrado ao fluxo editorial existente,
+capaz de organizar e executar uma edição ao vivo por blocos e itens, sem transformar o sistema em uma aplicação paralela e
+sem quebrar os controles de versão, permissão e auditoria definidos nos documentos anteriores.

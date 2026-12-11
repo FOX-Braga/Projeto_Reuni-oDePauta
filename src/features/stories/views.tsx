@@ -30,6 +30,7 @@ import {
 } from "@/components/ui";
 import { desks, statusLabels, type Status, type Story, type StoryVersion } from "@/types/domain";
 import { localDate } from "@/features/assignments/views";
+import { EditorialAccessNotice } from "@/features/auth/editorial-access";
 interface EditableStory extends Story {
   transitions: Status[];
   editable: boolean;
@@ -107,6 +108,7 @@ export function StoryList({
           )
         }
       />
+      <EditorialAccessNotice />
       <div className="panel">
         <div className="list-toolbar">
           <div className="tabs">

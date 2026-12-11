@@ -1,0 +1,6 @@
+exit_code=0
+
+> newsroom-360@0.1.0 typecheck
+> tsc --noEmit
+
+

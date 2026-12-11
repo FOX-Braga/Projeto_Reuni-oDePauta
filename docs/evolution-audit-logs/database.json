@@ -1,0 +1,97 @@
+{
+  "database": "SQLite local; leitura sem dados pessoais",
+  "tables": [
+    "assignment_notes",
+    "assignment_sources",
+    "assignments",
+    "audit_events",
+    "idempotency",
+    "login_attempts",
+    "notifications",
+    "publications",
+    "schema_migrations",
+    "sessions",
+    "sources",
+    "stories",
+    "story_versions",
+    "tasks",
+    "users"
+  ],
+  "migrations": [
+    {
+      "name": "001_initial.sql"
+    },
+    {
+      "name": "002_session_management.sql"
+    }
+  ],
+  "assignmentColumns": [
+    "id",
+    "title",
+    "briefing",
+    "desk",
+    "priority",
+    "assignee_id",
+    "editor_id",
+    "deadline",
+    "location",
+    "tags",
+    "status",
+    "version",
+    "created_by",
+    "created_at",
+    "updated_at"
+  ],
+  "integrity": [
+    {
+      "integrity_check": "ok"
+    }
+  ],
+  "foreignKeyViolations": 0,
+  "counts": {
+    "users": 1,
+    "assignments": 0,
+    "stories": 0,
+    "publications": 0,
+    "tasks": 0,
+    "notifications": 0,
+    "audit_events": 2
+  },
+  "triggers": [
+    {
+      "name": "audit_no_update"
+    },
+    {
+      "name": "audit_no_delete"
+    }
+  ],
+  "indexes": [
+    {
+      "name": "sessions_user"
+    },
+    {
+      "name": "assignments_assignee_deadline"
+    },
+    {
+      "name": "assignments_desk_status"
+    },
+    {
+      "name": "stories_desk_status"
+    },
+    {
+      "name": "stories_schedule"
+    },
+    {
+      "name": "tasks_assignee"
+    },
+    {
+      "name": "notifications_user"
+    },
+    {
+      "name": "audit_entity"
+    },
+    {
+      "name": "sessions_id"
+    }
+  ]
+}

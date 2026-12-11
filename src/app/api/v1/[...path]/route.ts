@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { z, ZodError } from "zod";
 import { getDb, transaction } from "@/lib/db";
 import { AppError, assert } from "@/lib/errors";
+import { isAllowedOrigin } from "@/lib/request-origin";
 import { hashToken } from "@/lib/crypto";
 import { audit } from "@/lib/audit";
 import {
@@ -13,6 +14,11 @@ import {
   sessionUser,
   cookieName,
   createUser,
+  listSessions,
+  revokeSession,
+  revokeOtherSessions,
+  verifyCurrentPassword,
+  changePassword,
 } from "@/features/auth/service";
 import {
   listAssignments,
@@ -31,11 +37,27 @@ import {
 } from "@/features/stories/service";
 import { listSources, createSource } from "@/features/sources/service";
 import { isEditor } from "@/features/workflow/rules";
-import { credentialsSchema, setupSchema, userSchema, taskSchema } from "@/schemas";
+import { getBroadcastAccess } from "@/features/rundown/service";
+import { listRundowns } from "@/features/rundown/queries";
+import { createRundown, rundownCreationOptions } from "@/features/rundown/creation";
+import {
+  credentialsSchema,
+  setupSchema,
+  userSchema,
+  taskSchema,
+  passwordChangeSchema,
+} from "@/schemas";
 import type { User } from "@/types/domain";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-function dispatch(user: User, method: string, parts: string[], body: unknown, url: URL): unknown {
+function dispatch(
+  user: User,
+  method: string,
+  parts: string[],
+  body: unknown,
+  url: URL,
+  token: string,
+): unknown {
   const [resource, id, action] = parts,
     db = getDb();
   const q = (url.searchParams.get("q") ?? "").slice(0, 200);
@@ -46,6 +68,31 @@ function dispatch(user: User, method: string, parts: string[], body: unknown, ur
     .max(1000000)
     .parse(url.searchParams.get("offset") ?? "0");
   if (resource === "me" && method === "GET") return user;
+  if (resource === "rundowns" && parts.length === 1 && method === "GET")
+    return listRundowns(user, url.searchParams);
+  if (resource === "rundowns" && parts.length === 1 && method === "POST")
+    return createRundown(user, body);
+  if (resource === "rundowns" && id === "options" && parts.length === 2 && method === "GET")
+    return rundownCreationOptions(user);
+  if (parts.length === 2 && id === "access" && method === "GET") {
+    if (resource === "rundowns") return getBroadcastAccess(user, "rundown");
+    if (resource === "teleprompter") return getBroadcastAccess(user, "teleprompter");
+  }
+  if (parts.join("/") === "auth/sessions" && method === "GET") return listSessions(user, token);
+  if (parts.join("/") === "auth/sessions/revoke-others" && method === "POST")
+    return revokeOtherSessions(user, token);
+  if (resource === "auth" && id === "sessions" && action && method === "DELETE") {
+    return revokeSession(
+      user,
+      token,
+      z
+        .string()
+        .regex(/^[a-f0-9-]{32,36}$/)
+        .parse(action),
+    );
+  }
+  if (parts.join("/") === "auth/password" && method === "POST")
+    return changePassword(user, token, body);
   if (resource === "people" && method === "GET") {
     if (user.role === "admin")
       return db
@@ -273,7 +320,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
     if (mutation) {
       const expected = process.env.APP_ORIGIN ?? request.nextUrl.origin;
       assert(
-        request.headers.get("origin") === expected,
+        isAllowedOrigin(request.headers.get("origin"), expected),
         403,
         "INVALID_ORIGIN",
         "Origem da requisição não autorizada.",
@@ -322,14 +369,14 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
     }
     const token = request.cookies.get(cookieName)?.value,
       user = sessionUser(token);
-    assert(user, 401, "UNAUTHENTICATED", "Sua sessão expirou. Entre novamente.");
+    assert(user && token, 401, "UNAUTHENTICATED", "Sua sessão expirou. Entre novamente.");
     if (path.join("/") === "auth/logout" && method === "POST") {
       logout(token);
       const result = response({ ok: true });
       result.cookies.delete(cookieName);
       return result;
     }
-    if (!mutation) return response(dispatch(user, method, path, body, request.nextUrl));
+    if (!mutation) return response(dispatch(user, method, path, body, request.nextUrl, token));
     const key = request.headers.get("idempotency-key");
     assert(
       key && /^[a-zA-Z0-9-]{16,100}$/.test(key),
@@ -337,7 +384,15 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
       "IDEMPOTENCY_KEY_REQUIRED",
       "A operação precisa de uma chave de idempotência.",
     );
-    const fingerprint = hashToken(`${method}:${path.join("/")}:${raw}`);
+    const fingerprint = hashToken(
+      `${method}:${path.join("/")}:${raw}${path[0] === "auth" ? `:${hashToken(token)}` : ""}`,
+    );
+    if (path.join("/") === "auth/password" && method === "POST") {
+      const cached = getDb()
+        .prepare("SELECT fingerprint FROM idempotency WHERE key=? AND actor_id=?")
+        .get(key, user.id);
+      if (!cached) verifyCurrentPassword(user, passwordChangeSchema.parse(body).current_password);
+    }
     const value = transaction(() => {
       const db = getDb(),
         cached = db
@@ -352,7 +407,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
         );
         return JSON.parse(String(cached.response)) as unknown;
       }
-      const data = dispatch(user, method, path, body, request.nextUrl);
+      const data = dispatch(user, method, path, body, request.nextUrl, token);
       db.prepare("INSERT INTO idempotency VALUES (?,?,?,?,?)").run(
         key,
         user.id,
@@ -362,7 +417,15 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
       );
       return data;
     });
-    return response(value, method === "POST" ? 201 : 200);
+    const result = response(value, method === "POST" && path[0] !== "auth" ? 201 : 200);
+    if (
+      path[0] === "auth" &&
+      path[1] === "sessions" &&
+      method === "DELETE" &&
+      (value as { current: boolean }).current
+    )
+      result.cookies.delete(cookieName);
+    return result;
   } catch (error) {
     if (error instanceof ZodError)
       return response(
@@ -370,6 +433,9 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
           error: {
             code: "VALIDATION_ERROR",
             message: error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "),
+            fields: Object.fromEntries(
+              error.issues.map((i) => [String(i.path[0] ?? "form"), i.message]),
+            ),
             requestId,
           },
         },

@@ -1,0 +1,177 @@
+{
+  "pdf": {
+    "name": "Newsroom360_Auditoria_Plano_Evolucao.pdf",
+    "sha256": "da4f931b5b61513674c6af9efb4cf3100d7e44f3ee3fa63f9b4b5c4217333ddd",
+    "pages": 39,
+    "extraction": "ToUnicode + BT/ET + hexadecimal glyphs, ordem de StructParents",
+    "unknownGlyphs": 0,
+    "counts": [
+      {
+        "page": 1,
+        "textBlocks": 34
+      },
+      {
+        "page": 2,
+        "textBlocks": 54
+      },
+      {
+        "page": 3,
+        "textBlocks": 43
+      },
+      {
+        "page": 4,
+        "textBlocks": 6
+      },
+      {
+        "page": 5,
+        "textBlocks": 5
+      },
+      {
+        "page": 6,
+        "textBlocks": 48
+      },
+      {
+        "page": 7,
+        "textBlocks": 78
+      },
+      {
+        "page": 8,
+        "textBlocks": 23
+      },
+      {
+        "page": 9,
+        "textBlocks": 94
+      },
+      {
+        "page": 10,
+        "textBlocks": 36
+      },
+      {
+        "page": 11,
+        "textBlocks": 78
+      },
+      {
+        "page": 12,
+        "textBlocks": 31
+      },
+      {
+        "page": 13,
+        "textBlocks": 52
+      },
+      {
+        "page": 14,
+        "textBlocks": 71
+      },
+      {
+        "page": 15,
+        "textBlocks": 73
+      },
+      {
+        "page": 16,
+        "textBlocks": 56
+      },
+      {
+        "page": 17,
+        "textBlocks": 57
+      },
+      {
+        "page": 18,
+        "textBlocks": 66
+      },
+      {
+        "page": 19,
+        "textBlocks": 51
+      },
+      {
+        "page": 20,
+        "textBlocks": 54
+      },
+      {
+        "page": 21,
+        "textBlocks": 51
+      },
+      {
+        "page": 22,
+        "textBlocks": 56
+      },
+      {
+        "page": 23,
+        "textBlocks": 67
+      },
+      {
+        "page": 24,
+        "textBlocks": 58
+      },
+      {
+        "page": 25,
+        "textBlocks": 45
+      },
+      {
+        "page": 26,
+        "textBlocks": 72
+      },
+      {
+        "page": 27,
+        "textBlocks": 61
+      },
+      {
+        "page": 28,
+        "textBlocks": 59
+      },
+      {
+        "page": 29,
+        "textBlocks": 101
+      },
+      {
+        "page": 30,
+        "textBlocks": 82
+      },
+      {
+        "page": 31,
+        "textBlocks": 62
+      },
+      {
+        "page": 32,
+        "textBlocks": 84
+      },
+      {
+        "page": 33,
+        "textBlocks": 54
+      },
+      {
+        "page": 34,
+        "textBlocks": 57
+      },
+      {
+        "page": 35,
+        "textBlocks": 47
+      },
+      {
+        "page": 36,
+        "textBlocks": 48
+      },
+      {
+        "page": 37,
+        "textBlocks": 51
+      },
+      {
+        "page": 38,
+        "textBlocks": 63
+      },
+      {
+        "page": 39,
+        "textBlocks": 24
+      }
+    ]
+  },
+  "prompt": {
+    "sha256": "68280a9242469eaee2007be58749c2860a1801ca6c2bb633660631fa70a04338"
+  },
+  "images": [
+    "data/evolution-audit-pdf/image-223.jpg",
+    "data/evolution-audit-pdf/image-219.jpg",
+    "data/evolution-audit-pdf/image-238.jpg",
+    "data/evolution-audit-pdf/image-234.jpg",
+    "data/evolution-audit-pdf/image-249.jpg"
+  ]
+}

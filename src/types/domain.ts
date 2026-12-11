@@ -1,3 +1,4 @@
+import type { AssignmentDetails } from "@/features/assignments/fields";
 export const roles = [
   "reporter",
   "producer",
@@ -60,13 +61,14 @@ export const statusLabels: Record<Status, string> = {
   unpublished: "Despublicada",
   archived: "Arquivada",
 };
-export const priorities = ["low", "normal", "high", "urgent"] as const;
+export const priorities = ["low", "normal", "high", "urgent", "breaking"] as const;
 export type Priority = (typeof priorities)[number];
 export const priorityLabels: Record<Priority, string> = {
   low: "Baixa",
   normal: "Normal",
   high: "Alta",
   urgent: "Urgente",
+  breaking: "Breaking",
 };
 export const desks = [
   "Política",
@@ -78,7 +80,7 @@ export const desks = [
   "Tecnologia",
   "Ciência",
 ];
-export interface Assignment {
+export interface Assignment extends AssignmentDetails {
   id: string;
   title: string;
   briefing: string;
@@ -95,6 +97,11 @@ export interface Assignment {
   created_at: string;
   updated_at: string;
   assignee_name?: string;
+  editor_name?: string;
+  producer_id: string | null;
+  producer_name?: string;
+  reporter_ids: string[];
+  reporter_names?: string[];
 }
 export interface Story {
   id: string;
